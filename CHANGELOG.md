@@ -12,6 +12,8 @@ All notable changes to **CineScope** are documented in this file.
 - Bound homepage movie and IMAX discovery requests to 10 seconds so a slow/unavailable District connection reaches the retry state promptly.
 - Split the Three.js auditorium canvas into an on-demand chunk, loaded only when a user switches to 3D.
 - Prevented missing API configuration in an offline Android build from throwing during splash collage setup and unmounting the React app.
+- Corrected Android hardware-back routing so SPA routes return through CineScope history and direct deep links fall back to Home before app exit.
+- Verified Discover → Android hardware Back → Home on the API 35 emulator.
 - Built and installed the debug APK on an API 35 emulator; verified fresh-install guest onboarding through city selection, home, and cinema navigation with the live feed unavailable.
 - Matched Android splash, status-bar, and navigation-bar surfaces to CineScope's dark canvas and explicitly applied light status-bar glyphs after native startup.
 
