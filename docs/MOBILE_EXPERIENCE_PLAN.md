@@ -11,7 +11,7 @@ The `main` branch tracks the existing GitHub repository. Each completed mileston
 | Milestone | Scope | Completion gate |
 | --- | --- | --- |
 | 1. Launch and onboarding | Splash initialization state, real auth/guest entry, supported-city defaults and persistence, first-launch and returning-user routing | Unit/type checks pass; first-launch, returning-user, and guest transitions are visually checked where browser tooling permits |
-| 2. Mobile UI and navigation | Audit homepage, search, movie, cinema, profile, settings, and booking screens; improve safe areas, touch targets, back behavior, and consistent navigation | Responsive checks at small Android, standard phone, tablet, and desktop sizes |
+| 2. Mobile UI and navigation | Lazy-load major screens; use dynamic viewport and safe-area sizing for shared header/navigation; improve navigation touch target labels | Code checks pass; visual checks at small Android, standard phone, tablet, and desktop remain pending because the browser automation bridge is unavailable |
 | 3. Discovery flow | Trace live city context through movies, search, details, cinemas, formats, and showtimes; make loading/error/empty states explicit | Read-only API responses are source-backed; no synthetic inventory appears on failures |
 | 4. Data-driven 2D seats | Normalize source-provided seat IDs, coordinates, rows, categories, availability, aisles, and prices; show unavailable-layout state when data is incomplete | Unit coverage plus tests against authorized live seat-map responses |
 | 5. 3D auditorium system | Add distinct visualization templates and connect 2D/3D selection to the same seat IDs and selection state | Geometry and state-sync tests; mobile interaction and performance checks |

@@ -2,13 +2,15 @@
 
 All notable changes to **CineScope** are documented in this file.
 
-## [Unreleased] — Mobile Launch and Onboarding Reliability
+## [Unreleased] — Mobile Experience
 
 ### Changed
 - Made onboarding city selection start with the user's saved supported city, defaulting to Chennai when no valid preference exists.
 - Validated saved guest and legacy city preferences against CineScope's supported city list.
 - Changed the splash progress value to reflect completed authentication and collage initialization checks only; decorative poster loading no longer implies invented progress.
 - Kept Google sign-in visible in onboarding and disabled it with an explanation until OAuth is configured.
+- Added safe-area spacing for the mobile header and bottom navigation, improved tab-label readability, and sized the app against the dynamic viewport.
+- Lazy-loaded major routes behind an accessible CineScope loading state, reducing the initial JavaScript chunk from about 2.25 MB to 718 KB in the production build.
 
 ### Added
 - Added city validation and truthful splash-progress unit coverage.

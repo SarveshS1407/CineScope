@@ -74,6 +74,7 @@
     background-color: var(--cs-bg);
     color: var(--cs-text);
     min-height: 100vh;
+    min-height: 100dvh;
     overflow-x: clip;
   }
 

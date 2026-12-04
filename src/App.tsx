@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Building2, Compass, Heart, Moon, RotateCcw, Search, Sun, User, Users } from 'lucide-react';
 import {
@@ -66,17 +66,16 @@ import { ResetPasswordPage } from './components/auth/ResetPasswordPage';
 import { ProfileCompletionModal } from './components/auth/ProfileCompletionModal';
 import { GuestMigrationModal } from './components/auth/GuestMigrationModal';
 import { UserAvatar } from './components/auth/UserAvatar';
-import { HomeView } from './components/HomeView';
-import { DiscoverView } from './components/discovery/DiscoverView';
-import { AuditoriumExplorerView } from './components/cinemas/AuditoriumExplorerView';
-import { SquadView } from './components/squad/SquadView';
-import { MyCinemaView } from './components/mycinema/MyCinemaView';
-import { DistrictMovieView } from './components/DistrictMovieView';
-import {
-  SeatBookingPage,
-  type SeatBookingShowtimeContext,
-} from './components/booking/SeatBookingPage';
-import { BookingsView } from './components/BookingsView';
+import type { SeatBookingShowtimeContext } from './components/booking/SeatBookingPage';
+
+const HomeView = lazy(() => import('./components/HomeView').then((module) => ({ default: module.HomeView })));
+const DiscoverView = lazy(() => import('./components/discovery/DiscoverView').then((module) => ({ default: module.DiscoverView })));
+const AuditoriumExplorerView = lazy(() => import('./components/cinemas/AuditoriumExplorerView').then((module) => ({ default: module.AuditoriumExplorerView })));
+const SquadView = lazy(() => import('./components/squad/SquadView').then((module) => ({ default: module.SquadView })));
+const MyCinemaView = lazy(() => import('./components/mycinema/MyCinemaView').then((module) => ({ default: module.MyCinemaView })));
+const DistrictMovieView = lazy(() => import('./components/DistrictMovieView').then((module) => ({ default: module.DistrictMovieView })));
+const SeatBookingPage = lazy(() => import('./components/booking/SeatBookingPage').then((module) => ({ default: module.SeatBookingPage })));
+const BookingsView = lazy(() => import('./components/BookingsView').then((module) => ({ default: module.BookingsView })));
 
 type PrimaryTab = 'home' | 'discover' | 'cinemas' | 'squad' | 'my_cinema';
 
@@ -95,6 +94,19 @@ const STORAGE_KEYS = {
 };
 
 const BOOKING_CTX_STORAGE_PREFIX = 'cinescope_booking_ctx_';
+
+const RouteLoadingView = () => (
+  <div
+    role="status"
+    aria-live="polite"
+    className="min-h-[40vh] flex items-center justify-center text-sm text-[#727786] dark:text-[#B1B4BC]"
+  >
+    <span className="inline-flex items-center gap-3 rounded-2xl border border-[#E2DFD7] dark:border-[#333946] bg-white/70 dark:bg-[#1C1F25]/80 px-4 py-3 shadow-sm">
+      <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#D9B779] animate-pulse" />
+      Loading CineScope…
+    </span>
+  </div>
+);
 
 function parseRouteFromUrl(pathnameRaw: string, searchRaw: string): ActiveRoute {
   const path = pathnameRaw.replace(/\/+$/, '') || '/';
@@ -801,7 +813,7 @@ function CineScopeAppShell() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F4EF] dark:bg-[#15171C] text-[#1A1C22] dark:text-[#F3EEE5] transition-colors duration-300">
+    <div className="min-h-[100dvh] bg-[#F6F4EF] dark:bg-[#15171C] text-[#1A1C22] dark:text-[#F3EEE5] transition-colors duration-300">
       <CinemaDisintegrationCanvas />
       <CinemaCursor
         accentTheme={sessionAccent}
@@ -821,7 +833,7 @@ function CineScopeAppShell() {
       )}
 
       {/* CineScope Cinema Midnight Sticky Header */}
-      <header className="sticky top-0 z-30 bg-[#F6F4EF]/92 dark:bg-[#15171C]/92 backdrop-blur-md border-b border-[#E2DFD7] dark:border-[#2A2F38]">
+      <header className="sticky top-0 z-30 pt-[env(safe-area-inset-top)] bg-[#F6F4EF]/92 dark:bg-[#15171C]/92 backdrop-blur-md border-b border-[#E2DFD7] dark:border-[#2A2F38]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 md:h-16 flex items-center justify-between gap-4">
           <button
             type="button"
@@ -988,6 +1000,7 @@ function CineScopeAppShell() {
         }`}
       >
         <CinematicPageFlythrough routeKey={routeKey} routeContext={activeRouteContext}>
+          <Suspense fallback={<RouteLoadingView />}>
           {route.kind === 'verify_email' && (
             <EmailVerificationPage
               mode="verify_email"
@@ -1188,6 +1201,7 @@ function CineScopeAppShell() {
               />
             );
           })()}
+          </Suspense>
         </CinematicPageFlythrough>
       </main>
 
@@ -1237,7 +1251,10 @@ function CineScopeAppShell() {
           aria-label="Mobile navigation"
           className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#1C1F25]/95 backdrop-blur-md border-t border-[#E2DFD7] dark:border-[#2A2F38]"
         >
-          <div className="grid grid-cols-5 h-15">
+          <div
+            className="grid grid-cols-5 min-h-[60px]"
+            style={{ height: 'calc(60px + env(safe-area-inset-bottom))', paddingBottom: 'env(safe-area-inset-bottom)' }}
+          >
             {navItems.map((item) => {
               const Icon = item.icon;
               const active =
@@ -1279,7 +1296,7 @@ function CineScopeAppShell() {
                       </span>
                     )}
                   </span>
-                  <span className={`text-[10px] ${active ? 'font-semibold' : 'font-medium'}`}>
+                  <span className={`text-[11px] ${active ? 'font-semibold' : 'font-medium'}`}>
                     {item.label}
                   </span>
                 </button>
