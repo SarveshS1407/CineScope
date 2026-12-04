@@ -51,6 +51,7 @@ import {
   triggerIngestionSync,
 } from './services/providers';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import { resolveNativeBackAction } from './utils/nativeBackNavigation';
 import { CineScopeLogo } from './components/common/CineScopeLogo';
 import { CitySelectorModal } from './components/common/CitySelectorModal';
 import { CinematicSearchOverlay } from './components/common/CinematicSearchOverlay';
@@ -457,8 +458,16 @@ function CineScopeAppShell() {
     let active = true;
     let listener: Awaited<ReturnType<typeof CapacitorApp.addListener>> | undefined;
     void CapacitorApp.addListener('backButton', ({ canGoBack }) => {
-      if (canGoBack) {
+      const action = resolveNativeBackAction({
+        pathname: window.location.pathname,
+        historyLength: window.history.length,
+        webViewCanGoBack: canGoBack,
+      });
+      if (action === 'back') {
         window.history.back();
+      } else if (action === 'home') {
+        window.history.replaceState(null, '', '/');
+        window.dispatchEvent(new PopStateEvent('popstate'));
       } else {
         void CapacitorApp.exitApp();
       }
