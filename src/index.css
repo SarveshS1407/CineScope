@@ -1,0 +1,987 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    /* Light Canvas Tokens (harmonized with Cinema Midnight accents) */
+    --cs-bg: #F6F4EF;
+    --cs-bg-secondary: #ECE9E1;
+    --cs-surface: #FFFFFF;
+    --cs-elevated: #FAF8F4;
+    --cs-border: #E2DFD7;
+    --cs-border-strong: #CEC9BE;
+    --cs-text: #1A1C22;
+    --cs-text-secondary: #4D515E;
+    --cs-text-muted: #727786;
+
+    /* Curated Cinema Accent System */
+    --cs-coral: #FF6B61;
+    --cs-coral-hover: #EC594F;
+    --cs-champagne: #D9B779;
+    --cs-teal: #71B8A4;
+    --cs-blue: #8295D8;
+    --cs-success: #65B995;
+    --cs-warning: #E5B36B;
+    --cs-error: #E87878;
+
+    /* Dynamic session accent variables (smoothly updated by App) */
+    --cs-session-accent: #FF6B61;
+    --cs-session-accent-hover: #EC594F;
+    --cs-session-accent-ink: #FFFFFF;
+    --cs-session-accent-text: #C9382F;
+    --cs-session-accent-dark-text: #FF867E;
+    --cs-session-accent-soft: #FFF1F0;
+    --cs-session-accent-secondary: #D9B779;
+
+    --cs-radius-card: 20px;
+    --cs-radius-btn: 14px;
+    --cs-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --cs-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    --cs-dur-micro: 150ms;
+    --cs-dur-hover: 240ms;
+    --cs-dur-transition: 340ms;
+    --cs-dur-cinematic: 620ms;
+  }
+
+  /* CINEMA MIDNIGHT — Primary Signature Theme */
+  .dark {
+    --cs-bg: #15171C;
+    --cs-bg-secondary: #1C1F25;
+    --cs-surface: #242831;
+    --cs-elevated: #2A2F38;
+    --cs-border: #333946;
+    --cs-border-strong: #434B5C;
+    --cs-text: #F3EEE5;
+    --cs-text-secondary: #B1B4BC;
+    --cs-text-muted: #858B96;
+  }
+
+  html {
+    background-color: var(--cs-bg);
+    color: var(--cs-text);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 320ms ease, color 320ms ease;
+  }
+
+  body {
+    background-color: var(--cs-bg);
+    color: var(--cs-text);
+    min-height: 100vh;
+    overflow-x: clip;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href] {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--cs-session-accent, #FF6B61);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-sans {
+  font-family: var(--font-sans);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+/* ============================================================================
+   CINESCOPE INTERACTION, HOVER & MICRO-MOTION LAYER
+   Compositor-only (transform + opacity + border/shadow), smooth, zero clutter.
+   ============================================================================ */
+
+/* Movie Card Elevation, Accent Glow & Restrained Poster Zoom */
+.cinema-card-hover {
+  transition:
+    transform 260ms var(--cs-ease-out),
+    box-shadow 280ms var(--cs-ease-out),
+    border-color 240ms ease,
+    background-color 220ms ease;
+}
+
+.cinema-card-hover:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 18px 34px -18px rgba(0, 0, 0, 0.55),
+    0 0 0 1px color-mix(in srgb, var(--movie-card-accent, var(--cs-session-accent)) 45%, transparent);
+}
+
+.cinema-card-hover:active {
+  transform: translateY(-1px) scale(0.99);
+}
+
+/* Cinema & Showtime Card Hover */
+.cinema-venue-hover {
+  transition:
+    transform 240ms var(--cs-ease-out),
+    border-color 220ms ease,
+    box-shadow 260ms var(--cs-ease-out),
+    background-color 200ms ease;
+}
+
+.cinema-venue-hover:hover {
+  transform: translateY(-2.5px);
+  border-color: color-mix(in srgb, var(--cs-champagne) 52%, transparent);
+  box-shadow: 0 14px 28px -18px rgba(0, 0, 0, 0.55);
+}
+
+/* Tactile Showtime Slot Button */
+.cinema-showtime-btn {
+  transition:
+    transform 180ms var(--cs-ease-out),
+    border-color 180ms ease,
+    background-color 180ms ease,
+    box-shadow 200ms ease;
+}
+
+.cinema-showtime-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px -12px rgba(255, 107, 97, 0.35);
+}
+
+.cinema-showtime-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.975);
+}
+
+/* Tactile Primary & Secondary Buttons */
+.cinema-btn {
+  transition:
+    transform 170ms var(--cs-ease-out),
+    box-shadow 220ms var(--cs-ease-out),
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 180ms ease;
+}
+
+.cinema-btn:hover:not(:disabled) {
+  transform: translateY(-1.5px);
+}
+
+.cinema-btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.972);
+}
+
+/* Restrained Light-Sweep Hover on Primary CTAs (triggered on hover only, never continuous flashing) */
+.cinema-cta-sweep {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.cinema-cta-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent 24%,
+    rgba(255, 255, 255, 0.24) 48%,
+    rgba(217, 183, 121, 0.22) 54%,
+    transparent 76%
+  );
+  transform: translateX(-130%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.cinema-cta-sweep:hover:not(:disabled)::after {
+  animation: cinemaCtaSweep 680ms var(--cs-ease-out) forwards;
+}
+
+@keyframes cinemaCtaSweep {
+  0% {
+    transform: translateX(-130%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+/* Navigation Active Underline Entrance */
+@keyframes cinemaNavUnderlineIn {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.35);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.cinema-nav-indicator {
+  transform-origin: center;
+  animation: cinemaNavUnderlineIn 260ms var(--cs-ease-out) both;
+}
+
+/* Gentle Cinema Icon Reaction on Parent Hover */
+.cinema-icon-react {
+  transition: transform 240ms var(--cs-ease-out), color 200ms ease;
+}
+
+.group:hover .cinema-icon-react,
+button:hover > .cinema-icon-react {
+  transform: scale(1.1) rotate(-5deg);
+}
+
+/* Subtle CineScope Logo Hover Gleam */
+.cinema-logo-gleam {
+  transition: transform 240ms var(--cs-ease-out), filter 240ms ease;
+}
+
+.cinema-logo-gleam:hover {
+  transform: translateY(-0.5px);
+  filter: drop-shadow(0 0 10px rgba(255, 107, 97, 0.28));
+}
+
+/* Seat Selection Tactile Pop (never blocks booking interactions) */
+@keyframes cinemaSeatSelectPop {
+  0% {
+    transform: scale(0.86);
+  }
+  58% {
+    transform: scale(1.13);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cinema-seat-selected-pop {
+  animation: cinemaSeatSelectPop 240ms var(--cs-ease-out) both;
+}
+
+/* Subtle Availability Pulse Dot */
+@keyframes cinemaSoftAvailPulse {
+  0%, 100% {
+    opacity: 0.72;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.cinema-avail-dot {
+  animation: cinemaSoftAvailPulse 2.8s ease-in-out infinite;
+}
+
+/* ============================================================================
+   SCROLL & CURSOR CINEMA ICON TRAILS (20–32px Scroll + 18–26px Cursor)
+   High-contrast tinted slate badge backing so icons stay unmistakably visible
+   on Cinema Midnight while remaining pointer-events:none and non-blocking.
+   ============================================================================ */
+
+@keyframes cinemaTrailFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.68) rotate(var(--p-rot-start, -10deg));
+  }
+  18% {
+    opacity: 0.94;
+    transform: translate3d(calc(var(--p-dx, 0px) * 0.25), calc(var(--p-dy, -26px) * 0.25), 0)
+      scale(1.04) rotate(var(--p-rot-mid, 4deg));
+  }
+  72% {
+    opacity: 0.78;
+    transform: translate3d(calc(var(--p-dx, 0px) * 0.78), calc(var(--p-dy, -26px) * 0.78), 0)
+      scale(0.98) rotate(var(--p-rot-mid, 8deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--p-dx, 0px), var(--p-dy, -26px), 0) scale(0.76)
+      rotate(var(--p-rot-end, 16deg));
+  }
+}
+
+@keyframes cinemaScrollTrailDrift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.74) rotate(var(--p-rot-start, -12deg));
+  }
+  16% {
+    opacity: 0.96;
+    transform: translate3d(calc(var(--p-dx, 0px) * 0.25), calc(var(--p-dy, -44px) * 0.25), 0)
+      scale(1.06) rotate(var(--p-rot-mid, 6deg));
+  }
+  76% {
+    opacity: 0.82;
+    transform: translate3d(calc(var(--p-dx, 0px) * 0.8), calc(var(--p-dy, -44px) * 0.8), 0)
+      scale(1) rotate(var(--p-rot-mid, 10deg));
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--p-dx, 0px), var(--p-dy, -44px), 0) scale(0.82)
+      rotate(var(--p-rot-end, 20deg));
+  }
+}
+
+.cinema-trail-particle {
+  position: fixed;
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  animation: cinemaTrailFloat var(--p-dur, 820ms) var(--cs-ease-out) forwards;
+}
+
+.cinema-trail-particle[data-origin="scroll"] {
+  animation: cinemaScrollTrailDrift var(--p-dur, 1080ms) var(--cs-ease-out) forwards;
+}
+
+.cinema-trail-particle-badge {
+  background: rgba(36, 40, 49, 0.88);
+  border: 1px solid var(--p-border, rgba(255, 107, 97, 0.45));
+  box-shadow:
+    0 8px 20px -6px rgba(0, 0, 0, 0.55),
+    0 0 14px -4px var(--p-glow, rgba(255, 107, 97, 0.32));
+  backdrop-filter: blur(4px);
+}
+
+html:not(.dark) .cinema-trail-particle-badge {
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--p-border, rgba(255, 107, 97, 0.42));
+  box-shadow:
+    0 8px 18px -8px rgba(21, 23, 28, 0.22),
+    0 0 12px -4px var(--p-glow, rgba(255, 107, 97, 0.25));
+}
+
+/* ============================================================================
+   ENTRANCE, STAGGER, MODAL & SEAT-COUNT ANIMATIONS
+   ============================================================================ */
+
+/* Scroll-triggered Entrance Reveal */
+.cinema-scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 460ms var(--cs-ease-out),
+    transform 460ms var(--cs-ease-out);
+  will-change: opacity, transform;
+}
+
+.cinema-scroll-reveal[data-revealed="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Staggered Child Reveal Helper */
+@keyframes cinemaStaggerItemIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cinema-stagger-item {
+  animation: cinemaStaggerItemIn 360ms var(--cs-ease-out) both;
+}
+
+/* Interactive Seat-Count Modal: Crisp Seat Pop & Pairing Glow */
+@keyframes seatChairPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.74);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -1px, 0) scale(1.07);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cinema-seat-chair-enter {
+  animation: seatChairPop 260ms var(--cs-ease-out) both;
+}
+
+/* Subtle Clapperboard Easter Egg Snap */
+@keyframes clapperSnap {
+  0% {
+    transform: rotate(-22deg);
+  }
+  42% {
+    transform: rotate(2deg);
+  }
+  65% {
+    transform: rotate(-4deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.cinema-clapper-arm {
+  transform-origin: 18% 72%;
+  animation: clapperSnap 520ms var(--cs-ease-out) both;
+}
+
+/* Subtle Modal Surface Enter */
+@keyframes cinemaModalEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cinema-modal-enter {
+  animation: cinemaModalEnter 240ms var(--cs-ease-out) both;
+}
+
+/* Subtle Film Reel Spin (used sparingly on hover / loading) */
+@keyframes cinemaReelSlowSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.cinema-reel-spin-hover {
+  transition: transform 520ms var(--cs-ease-out);
+}
+
+.group:hover .cinema-reel-spin-hover {
+  transform: rotate(120deg);
+}
+
+/* ============================================================================
+   CINEMATIC TICKET GENERATOR ANIMATIONS (Preserved & Polished for Midnight)
+   ============================================================================ */
+
+@keyframes cinemaTicketDispense {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -68%, 0) scale(0.95);
+  }
+  28% {
+    opacity: 1;
+  }
+  72% {
+    transform: translate3d(0, 4%, 0) scale(1.015);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cinema-ticket-dispense {
+  animation: cinemaTicketDispense 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cinemaTicketSheen {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.cinema-ticket-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  animation: cinemaTicketSheen 1050ms ease-out 260ms 1 both;
+}
+
+@keyframes cinemaStampReveal {
+  0% {
+    opacity: 0;
+    transform: scale(1.22) rotate(-3deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.96) rotate(0.5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+.cinema-stamp-reveal {
+  animation: cinemaStampReveal 420ms cubic-bezier(0.22, 1, 0.36, 1) 420ms both;
+}
+
+@keyframes cinemaSeatChipIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.86);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.cinema-seat-chip-in {
+  animation: cinemaSeatChipIn 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cinemaTicketSparkFloat {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.6) rotate(-12deg);
+  }
+  30% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--spark-x, 0px), var(--spark-y, -48px), 0) scale(1.08) rotate(18deg);
+  }
+}
+
+.cinema-ticket-spark {
+  animation: cinemaTicketSparkFloat 1350ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes cinemaSlotGlow {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+.cinema-slot-glow {
+  animation: cinemaSlotGlow 1100ms ease-in-out infinite;
+}
+
+/* Custom thin scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(133, 139, 150, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(217, 183, 121, 0.58);
+}
+
+.scrollbar-none {
+  scrollbar-width: none;
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+
+/* ============================================================================
+   FULL-APP DYNAMIC MOTION UTILITIES
+   Cursor Spotlight · Mobile Tap Ripple · 3D Poster Tilt + Specular Glare
+   Watchlist Heart Pop · Ken Burns Hero Zoom · Filmstrip Loader · Seat Feedback
+   ============================================================================ */
+
+/* Desktop Seamless Atmospheric Ambient Wash (1200px multi-stop radial wash — zero circular boundary, zero compositor stall) */
+.cinema-cursor-spotlight {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1200px;
+  height: 1200px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 5;
+  will-change: transform, opacity;
+  transition: opacity 420ms ease;
+}
+
+/* Mobile Tactile Tap Ripple Ring */
+@keyframes cinemaTouchRipple {
+  0% {
+    opacity: 0.72;
+    transform: translate3d(-50%, -50%, 0) scale(0.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(-50%, -50%, 0) scale(1.9);
+  }
+}
+
+.cinema-touch-ripple {
+  position: fixed;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  border: 2px solid var(--r-color, var(--cs-session-accent, #FF6B61));
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--r-color, #FF6B61) 24%, transparent) 0%,
+    transparent 70%
+  );
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: cinemaTouchRipple 420ms var(--cs-ease-out) forwards;
+}
+
+/* 3D Movie Poster Perspective Depth + Mouse-Responsive Specular Lighting */
+.cinema-poster-tilt {
+  transform-style: preserve-3d;
+  transition:
+    transform var(--cs-dur-hover) var(--cs-ease-out),
+    box-shadow 280ms var(--cs-ease-out),
+    border-color 220ms ease;
+  transform: perspective(900px)
+    rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg))
+    translate3d(0, var(--lift-y, 0px), 0);
+}
+
+.cinema-poster-tilt:hover {
+  --lift-y: -5px;
+  box-shadow:
+    0 24px 44px -18px rgba(0, 0, 0, 0.68),
+    0 0 0 1px color-mix(in srgb, var(--movie-card-accent, var(--cs-session-accent)) 56%, transparent);
+}
+
+.cinema-poster-tilt:active {
+  transform: perspective(900px) scale(0.98);
+}
+
+.cinema-poster-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 240ms ease;
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 255, 255, 0.24) 0%,
+    rgba(217, 183, 121, 0.08) 36%,
+    transparent 68%
+  );
+  mix-blend-mode: soft-light;
+}
+
+.cinema-poster-tilt:hover .cinema-poster-glare {
+  opacity: 1;
+}
+
+/* Pointer-Tracked Radial Border & Surface Sheen for Interactive Cards */
+.cinema-surface-glow {
+  position: relative;
+}
+
+.cinema-surface-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+  background: radial-gradient(
+    360px circle at var(--spot-x, 50%) var(--spot-y, 0%),
+    color-mix(in srgb, var(--movie-card-accent, var(--cs-champagne)) 14%, transparent) 0%,
+    transparent 65%
+  );
+}
+
+.cinema-surface-glow:hover::before {
+  opacity: 1;
+}
+
+/* Watchlist Heart / Bookmark Tactile Pop */
+@keyframes cinemaHeartPop {
+  0% {
+    transform: scale(0.8);
+  }
+  45% {
+    transform: scale(1.28);
+  }
+  75% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cinema-heart-pop {
+  animation: cinemaHeartPop 340ms var(--cs-ease-spring) both;
+}
+
+/* Hero Carousel Restrained Cinematic Zoom (Ken Burns) */
+@keyframes cinemaKenBurns {
+  0% {
+    transform: scale(1);
+  }
+  100% {
+    transform: scale(1.055);
+  }
+}
+
+.cinema-ken-burns {
+  animation: cinemaKenBurns 9.5s ease-out forwards;
+  will-change: transform;
+}
+
+/* Hero Autoplay Progress Fill */
+@keyframes cinemaProgressFill {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.cinema-progress-fill {
+  transform-origin: left center;
+  animation: cinemaProgressFill var(--progress-dur, 8500ms) linear forwards;
+}
+
+/* Cinema-Inspired Shimmer & Filmstrip Loader */
+@keyframes cinemaFilmShimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.cinema-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.cinema-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(217, 183, 121, 0.12) 48%,
+    rgba(255, 107, 97, 0.1) 56%,
+    transparent 100%
+  );
+  animation: cinemaFilmShimmer 1.5s var(--cs-ease-out) infinite;
+}
+
+.cinema-reel-spin {
+  animation: cinemaReelSlowSpin 2.4s linear infinite;
+}
+
+/* Smooth Page Frame Entrance */
+@keyframes cinemaPageEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.cinema-page-enter {
+  animation: cinemaPageEnter var(--cs-dur-transition) var(--cs-ease-out) both;
+}
+
+/* Pin subtle hover bounce for cinema venue cards */
+.group:hover .cinema-pin-bounce {
+  transform: translateY(-2.5px) scale(1.1);
+}
+
+.cinema-pin-bounce {
+  transition: transform var(--cs-dur-hover) var(--cs-ease-spring);
+}
+
+/* Desktop Liquid Cursor Reveal Lens (GPU translate3d + subtle aperture highlight) */
+.cinema-liquid-lens {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 107, 97, 0.5);
+  pointer-events: none;
+  z-index: 66;
+  will-change: transform, opacity, width, height, border-radius;
+  transition:
+    width 240ms var(--cs-ease-out),
+    height 240ms var(--cs-ease-out),
+    opacity 220ms ease,
+    border-color 220ms ease,
+    box-shadow 240ms ease;
+}
+
+.cinema-liquid-lens[data-lens-mode="artwork"] {
+  box-shadow:
+    0 0 22px -10px rgba(217, 183, 121, 0.4),
+    inset 0 0 14px rgba(255, 255, 255, 0.14);
+}
+
+/* ============================================================================
+   REALISTIC BOX-OFFICE THERMAL TICKET DISPENSER & SERRATED BILLING SLIP
+   ============================================================================ */
+
+.thermal-machine-chassis {
+  background: linear-gradient(180deg, #2b303c 0%, #1b1e27 42%, #13161d 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -2px 6px rgba(0, 0, 0, 0.65),
+    0 20px 44px -22px rgba(0, 0, 0, 0.72);
+}
+
+.thermal-dispenser-mouth {
+  background: linear-gradient(180deg, #060709 0%, #0d1016 65%, #171b24 100%);
+  box-shadow:
+    inset 0 6px 12px rgba(0, 0, 0, 0.96),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Subtle metallic serrated tear-bar teeth along top of dispenser slot */
+.thermal-tear-bar {
+  height: 5px;
+  background-image: linear-gradient(135deg, #4b5263 25%, transparent 25%),
+    linear-gradient(225deg, #4b5263 25%, transparent 25%);
+  background-size: 8px 8px;
+  background-position: 0 0, 0 0;
+  opacity: 0.78;
+}
+
+/* Warm Ivory Physical Thermal Ticket / Receipt Stock Paper */
+.thermal-paper-slip {
+  position: relative;
+  background-color: #fbf7ee;
+  background-image:
+    radial-gradient(rgba(24, 26, 32, 0.028) 1px, transparent 0),
+    linear-gradient(180deg, #efe8d8 0%, #fbf7ee 28px, #fcf9f2 70%, #f4ede0 100%);
+  background-size: 6px 6px, 100% 100%;
+  color: #181a20;
+  box-shadow:
+    0 24px 48px -22px rgba(0, 0, 0, 0.58),
+    0 4px 14px -4px rgba(0, 0, 0, 0.24),
+    inset 0 10px 14px -10px rgba(0, 0, 0, 0.32);
+}
+
+/* Realistic Zigzag / Sawtooth Serrated Bottom Tear-Off Edge */
+.thermal-serrated-bottom {
+  height: 12px;
+  width: 100%;
+  background:
+    linear-gradient(135deg, #f4ede0 33.33%, transparent 33.33%) 0 0,
+    linear-gradient(225deg, #f4ede0 33.33%, transparent 33.33%) 0 0;
+  background-size: 14px 14px;
+  background-repeat: repeat-x;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.28));
+}
+
+@keyframes thermalRollerSpin {
+  0% {
+    background-position-y: 0px;
+  }
+  100% {
+    background-position-y: 16px;
+  }
+}
+
+.thermal-roller-active {
+  background: repeating-linear-gradient(
+    0deg,
+    #2d3340 0px,
+    #2d3340 3px,
+    #161922 3px,
+    #161922 6px
+  );
+  animation: thermalRollerSpin 240ms linear infinite;
+}
+
+.thermal-roller-idle {
+  background: repeating-linear-gradient(
+    0deg,
+    #2a2f3b 0px,
+    #2a2f3b 3px,
+    #151820 3px,
+    #151820 6px
+  );
+}
+
+/* Strict Reduced-Motion Compliance */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .cinema-scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .cinema-poster-tilt {
+    transform: none !important;
+  }
+
+  .cinema-trail-particle,
+  .cinema-cursor-spotlight,
+  .cinema-liquid-lens,
+  .cinema-touch-ripple,
+  .cinema-cta-sweep::after,
+  .cinema-poster-glare,
+  .cinema-shimmer::after,
+  .thermal-roller-active {
+    display: none !important;
+  }
+}

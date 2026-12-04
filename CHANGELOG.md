@@ -1,0 +1,45 @@
+# Changelog
+
+All notable changes to **CineScope** are documented in this file.
+
+## [2026-12-04] — Repository Initialization
+
+### Changed
+- Set the package name to `cinescope` and aligned the Bun lockfile metadata.
+- Updated setup and verification instructions to use Bun, matching `bun.lock`.
+- Removed the placeholder Gemini value from `.env.example`; API credentials remain optional and must be supplied by the project owner.
+- Connected this checkout to the existing GitHub `main` history without replacing its initial commit.
+
+## [2026-12] — Industry Separation Rework, Brand Redesign & Codex Handoff
+
+### Added
+- **Original vs. Dubbed Industry Classification Engine (`src/engine/industryClassification.ts`)**:
+  - Pure, unit-tested classification pipeline separating verified original-language productions from officially dubbed theatrical releases across `Kollywood · Tamil`, `Bollywood · Hindi`, `Hollywood · English`, `Tollywood · Telugu`, `Mollywood · Malayalam`, `Telugu & Malayalam`, `Kannada`, and `All Playing`.
+  - Strict anti-fabrication guardrails: requires verified `originalLanguage` (from District or `movieId`-matched TMDB metadata) and live District theatrical language availability before assigning `ORIGINAL` or `DUBBED`.
+  - Unit test suite (`src/engine/industryClassification.test.ts`, 7 test cases).
+- **Standalone Brand SVG Asset Library (`public/brand/`)**:
+  - `cinescope-logo-horizontal.svg` (Primary horizontal lockup)
+  - `cinescope-symbol.svg` (Compact symbol-only mark)
+  - `cinescope-app-icon.svg` (512×512 app icon)
+  - `cinescope-logo-monochrome-dark.svg` & `cinescope-logo-monochrome-light.svg`
+- **Codex Handoff Documentation Suite**:
+  - `README.md`, `CODEX_HANDOFF.md`, `ARCHITECTURE.md`, `DATA_SOURCES.md`, `GITHUB_WORKFLOW.md`, `CHANGELOG.md`.
+- **Downloadable Handoff Export**:
+  - Express attachment route `GET /downloads/CineScope_Codex_Handoff.zip` serving the clean, secret-free repository export.
+
+### Changed
+- **Explore by Cinema Industry (`src/components/home/CinemaCollectionRail.tsx`)**:
+  - Reworked into strictly ordered sections: Original-language films first (with subtle `ORIGINAL` indicator), followed by a clearly separated Dubbed section (with champagne-gold `DUBBED` poster badge and `Original: <Language>` metadata).
+  - Independent horizontal carousels with desktop floating arrows, smooth scrolling, conditional progress tracks when scrollable, and responsive mobile swiping.
+  - Empty dubbed sections are automatically omitted; `Telugu & Malayalam` preserves per-movie original language distinction.
+- **TMDB & District Metadata Plumbing (`src/server/tmdbEnrichment.ts`, `src/server/districtMcp/`)**:
+  - Exposed normalized `originalLanguage` and `originalLanguageCode` on TMDB enrichment responses and optional `originalLanguage` passthrough on District movies.
+- **Complete CineScope Logo Redesign (`src/domain/brandIdentity.ts`, `src/components/brand/CineScopeBrandMark.tsx`, `public/favicon.svg`, `public/cinescope-app-icon.svg`)**:
+  - Redesigned emblem combining a sculpted `C`, 35mm film-strip sprocket perforations, and an integrated play triangle in deep obsidian (`#0B0C10`), rich burgundy (`#7C1D2E` / `#9E2A3B`), and champagne gold (`#D9B779`).
+  - Upgraded wordmark typography to clean modern geometric `DM Sans` with dark, light, and monochrome variants.
+  - Added the redesigned logo to `CinemaCraftTriviaFooter` (`src/components/interaction/CinemaEasterEggs.tsx`) and refreshed browser favicon & app icons.
+- **City Selection UI Cleanup (`CinematicCitySelection.tsx`, `CitySelectorModal.tsx`, `CityArrivalTransition.tsx`)**:
+  - Removed landmark/attraction subtitle labels so city cards cleanly display only the city name.
+
+### Preserved
+- Existing movie discovery, search, theatre listings, showtimes, 2D/3D auditorium seat views, booking flow & receipt generator, IMAX spotlight, Squad rooms, auth & guest conversion flows, and responsive layouts remain intact.

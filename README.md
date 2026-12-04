@@ -1,1 +1,63 @@
 # CineScope
+
+**CineScope** is a full-stack movie discovery, cinema exploration, and interactive 2D/3D seat-booking platform built with React 19, TypeScript, Vite, Tailwind CSS v4, Three.js, Motion, and Express.
+
+## Features
+
+- **Cinematic Entry & Onboarding**: Animated splash showcase, email/password authentication, guest browsing with guest-to-account conversion, email verification, password reset, and clean city selection across major Indian metros.
+- **Live Theatrical Discovery**: Real-time movie listings, cinema schedules, showtimes, formats (IMAX, Dolby Atmos, 4DX, 3D, Standard 2D), and seat availability powered by authorized District listings.
+- **Explore by Cinema Industry (Original vs. Dubbed)**: Strict separation of verified original-language productions (`ORIGINAL` indicator) and officially dubbed theatrical releases (`DUBBED` poster badge + original language metadata) across Kollywood, Bollywood, Hollywood, Tollywood, Mollywood, Telugu & Malayalam, and Kannada.
+- **Interactive 2D & 3D Auditorium Seat Views**: Synchronized 2D seat-map picker and interactive Three.js 3D auditorium perspective preview showing real-time sightlines to the cinema screen.
+- **Discovery Tools**: MoodMatch discovery, Movie DNA comparison, IMAX Spotlight, Squad group voting rooms, and personal Cinema Passport / Watchlist / Bookings views.
+- **Redesigned Brand System**: Deep obsidian (`#0B0C10`), rich theatrical burgundy (`#7C1D2E` / `#9E2A3B`), and champagne gold (`#D9B779`) emblem combining a stylized `C`, 35mm film-strip perforations, and an integrated play triangle, with horizontal, symbol-only, app-icon/favicon, and monochrome SVG variants in `public/brand/`.
+
+## Tech Stack
+
+- **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), Motion (`motion/react`), Three.js, Lucide Icons
+- **Backend**: Express 4 (`server.ts`, run via `tsx`), `@modelcontextprotocol/sdk` (District MCP client), `@google/genai` (optional AI seat advisor), Zod
+- **Testing**: Node built-in test runner (`node:test`) executed via `tsx --test`
+
+## Local Setup
+
+### Prerequisites
+- Node.js 20+ (or Bun 1.2+)
+- npm or bun
+
+### Installation & Running
+
+1. **Install dependencies**:
+   ```bash
+   bun install --frozen-lockfile
+   ```
+
+2. **Configure environment variables**:
+   ```bash
+   cp .env.example .env
+   ```
+   Fill in any optional keys you want to activate (e.g., `TMDB_ACCESS_TOKEN` or `TMDB_API_KEY` for cast/trailers/original-language enrichment, `GEMINI_API_KEY` for AI Seat Advisor, `SMTP_*` for live email delivery). Never commit `.env`.
+
+3. **Start the full-stack dev server** (Express + Vite middleware on port `3000`):
+   ```bash
+   bun run dev
+   ```
+   Open `http://localhost:3000`.
+
+4. **Type-check & build for production**:
+   ```bash
+   bun run lint
+   bun run build
+   bun run start
+   ```
+
+5. **Run unit tests**:
+   ```bash
+   find src -name '*.test.ts' -print0 | xargs -0 bun x tsx --test --test-reporter=dot
+   ```
+
+## Documentation
+
+- [`CODEX_HANDOFF.md`](./CODEX_HANDOFF.md) — Guide for continuing development in OpenAI Codex / GitHub
+- [`ARCHITECTURE.md`](./ARCHITECTURE.md) — Frontend, backend, state, routing, and engine architecture
+- [`DATA_SOURCES.md`](./DATA_SOURCES.md) — District live listings, TMDB supplementary metadata, and strict anti-fabrication rules
+- [`GITHUB_WORKFLOW.md`](./GITHUB_WORKFLOW.md) — Recommended branching, commit, PR, and Codex collaboration workflow
+- [`CHANGELOG.md`](./CHANGELOG.md) — Summary of recent UI rework, brand redesign, and feature history

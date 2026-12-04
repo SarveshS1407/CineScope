@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+.cinescope-data.json
+.cinescope-auth.json
+.playwright-cli/
+public/downloads/
+*.zip

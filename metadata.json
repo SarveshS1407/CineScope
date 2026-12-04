@@ -1,0 +1,6 @@
+{
+  "name": "CineScope",
+  "description": "Immersive 3D cinema discovery and ticket booking platform with photorealistic 3D auditoriums, first-person seat-view previews, and AI-powered seat recommendations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
