@@ -67,7 +67,7 @@
 
 ## Android debug build
 
-Install Android Studio and the Android SDK (API 26 or newer), then configure `VITE_API_BASE_URL` in the build environment to the deployed, public HTTPS origin that serves the CineScope API. The Android build script checks that `/api/health` responds as CineScope and refuses localhost or non-HTTPS origins. It never embeds server credentials.
+Install Android Studio and the Android SDK (API 26 or newer). For live backend access, configure `VITE_API_BASE_URL` in the build environment to the deployed, public HTTPS origin that serves the CineScope API. When configured, the Android build script checks `/api/health` and refuses localhost or non-HTTPS origins. Without it, the script can still build an offline-capable debug APK; API-backed account and cinema services remain unavailable. It never embeds server credentials.
 
 ```bash
 bun install --frozen-lockfile

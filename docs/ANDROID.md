@@ -6,12 +6,12 @@ CineScope uses Capacitor 8 to package the existing React app. The Android projec
 
 - Bun, matching `bun.lock`.
 - Android Studio and Android SDK platform/build tools. Capacitor supports Android API 24 and newer; an emulator image must be API 26 or newer.
-- A deployed CineScope API reachable at a public HTTPS origin.
+- A deployed CineScope API reachable at a public HTTPS origin to use live account and cinema services.
 - Authorized provider credentials configured on the server. API credentials and signing keys must never be copied into the web bundle or repository.
 
 ## Debug APK
 
-Set `VITE_API_BASE_URL` in the local `.env` or build environment to the HTTPS origin that serves the CineScope API. It must be an origin with no path, such as the scheme and host only. The build script checks `/api/health`, the origin scheme, and the SDK before building.
+To include live backend access, set `VITE_API_BASE_URL` in the local `.env` or build environment to the HTTPS origin that serves the CineScope API. It must be an origin with no path, such as the scheme and host only. When configured, the build script checks `/api/health`, the origin scheme, and the SDK before building. If it is unset, the script still builds a debug APK; account, discovery, and other API-backed services show unavailable states in the app. The native client never falls back to localhost.
 
 ```bash
 bun install --frozen-lockfile
@@ -24,7 +24,7 @@ The APK is generated at `android/app/build/outputs/apk/debug/app-debug.apk`. Ins
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-The current development checkout has no public API origin, so the guarded APK build cannot run here yet. A connected device or emulator is also required to verify installation and device behavior.
+Without a public API origin, the APK can verify the native shell and offline navigation but cannot verify account, live discovery, or booking-provider journeys. A connected device or emulator is required to verify installation and device behavior.
 
 ## Release signing
 

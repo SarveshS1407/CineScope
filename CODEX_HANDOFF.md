@@ -31,7 +31,7 @@ CineScope is a **single-server full-stack TypeScript application**:
    - Keep all third-party credentials server-side via `/api/*` proxy routes.
 6. **Booking & Android API**:
    - Do not treat a selected seat or preview receipt as a provider reservation or ticket. Booking and seat holds remain disabled until an authorized provider reservation API is connected.
-   - Packaged Android requests use `VITE_API_BASE_URL`, which must be a deployed HTTPS API origin. `bun run android:debug` checks `/api/health` and rejects localhost origins.
+   - Packaged Android requests use `VITE_API_BASE_URL` when configured; it must be a deployed HTTPS API origin. The debug build can also run without it for offline shell verification, while API-backed screens report the service as unavailable. When set, the build checks `/api/health` and rejects localhost origins.
    - Native CORS is limited to Capacitor's local HTTPS origins; never enable broad credentialed CORS.
 
 ## 3. Verification Commands for Codex Tasks
