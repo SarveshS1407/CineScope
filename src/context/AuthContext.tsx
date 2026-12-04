@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { CityName } from '../domain/types';
+import { resolveCity } from '../domain/city';
 import type {
   AuthStatus,
   AuthUser,
@@ -98,7 +99,7 @@ function loadInitialGuestState(): GuestStatePayload {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<GuestStatePayload>;
       return {
-        preferredCity: (parsed.preferredCity as CityName) || 'Chennai',
+        preferredCity: resolveCity(parsed.preferredCity),
         theme: parsed.theme === 'light' ? 'light' : 'dark',
         watchlist: Array.isArray(parsed.watchlist) ? parsed.watchlist : [],
         recentlyViewed: Array.isArray(parsed.recentlyViewed) ? parsed.recentlyViewed : [],
@@ -116,7 +117,7 @@ function loadInitialGuestState(): GuestStatePayload {
       : [];
     const legacyProf = legacyProfRaw ? (JSON.parse(legacyProfRaw) as { preferredCity?: CityName; theme?: 'dark' | 'light' }) : null;
     return {
-      preferredCity: legacyProf?.preferredCity || 'Chennai',
+      preferredCity: resolveCity(legacyProf?.preferredCity),
       theme: legacyProf?.theme === 'light' ? 'light' : 'dark',
       watchlist,
       recentlyViewed: [],

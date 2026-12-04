@@ -149,6 +149,7 @@ export const CinematicAppEntry: React.FC<CinematicAppEntryProps> = ({
     return (
       <CinematicCitySelection
         key="entry-city"
+        initialCity={initialCity}
         onConfirmCity={handleConfirmCity}
       />
     );

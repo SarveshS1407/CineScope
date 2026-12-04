@@ -12,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import type { CityName } from '../../domain/types';
+import { resolveCity } from '../../domain/city';
 import {
   CITY_LANDMARKS,
   FEATURED_CITY_LANDMARKS,
@@ -32,7 +33,7 @@ export const CinematicCitySelection: React.FC<CinematicCitySelectionProps> = ({
   onConfirmCity,
 }) => {
   const prefersReducedMotion = useReducedMotion();
-  const [selectedCity, setSelectedCity] = useState<CityName | null>(initialCity);
+  const [selectedCity, setSelectedCity] = useState<CityName>(() => resolveCity(initialCity));
   const [hoveredCity, setHoveredCity] = useState<CityName | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [creditsOpen, setCreditsOpen] = useState(false);

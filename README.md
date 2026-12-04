@@ -60,4 +60,5 @@
 - [`ARCHITECTURE.md`](./ARCHITECTURE.md) — Frontend, backend, state, routing, and engine architecture
 - [`DATA_SOURCES.md`](./DATA_SOURCES.md) — District live listings, TMDB supplementary metadata, and strict anti-fabrication rules
 - [`GITHUB_WORKFLOW.md`](./GITHUB_WORKFLOW.md) — Recommended branching, commit, PR, and Codex collaboration workflow
+- [`docs/MOBILE_EXPERIENCE_PLAN.md`](./docs/MOBILE_EXPERIENCE_PLAN.md) — Audited mobile and Android development milestones, gates, and data constraints
 - [`CHANGELOG.md`](./CHANGELOG.md) — Summary of recent UI rework, brand redesign, and feature history

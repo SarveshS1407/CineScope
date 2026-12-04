@@ -5,6 +5,7 @@ import {
   ENTRY_DISMISSED_STORAGE_KEY,
   resolveAppLaunchFlow,
   resolvePostSplashPhase,
+  resolveStartupProgressPercent,
   validateDistinctCollageSets,
 } from './onboardingFlow';
 import {
@@ -155,6 +156,13 @@ test('resolveAppLaunchFlow honors explicit preview params and deep-link bypasses
     }),
     'direct',
   );
+});
+
+test('splash progress reports only completed auth and collage checks', () => {
+  assert.equal(resolveStartupProgressPercent(false, false), 0);
+  assert.equal(resolveStartupProgressPercent(true, false), 50);
+  assert.equal(resolveStartupProgressPercent(false, true), 50);
+  assert.equal(resolveStartupProgressPercent(true, true), 100);
 });
 
 test('validateDistinctCollageSets confirms zero overlap and 3-industry coverage', () => {

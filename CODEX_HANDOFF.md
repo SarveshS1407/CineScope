@@ -66,3 +66,7 @@ bun run build
 | `src/components/brand/` | Brand context, `CineScopeBrandMark`, comparison gallery |
 | `src/server/` | Auth router/store/mailer, District MCP client/normalizer, TMDB enrichment, ingestion adapters |
 | `public/brand/` | Standalone SVG exports (horizontal, symbol, app-icon, monochrome dark/light) |
+
+## 6. Mobile Experience Milestones
+
+See [`docs/MOBILE_EXPERIENCE_PLAN.md`](./docs/MOBILE_EXPERIENCE_PLAN.md) for the audited, incremental plan covering onboarding, responsive screens, source-backed 2D seats, synchronized 3D auditorium views, Android integration, and APK verification. Preserve the live-data, booking-authorization, and no-payment constraints in that plan.

@@ -394,7 +394,7 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
               </button>
             </form>
 
-            {/* Secondary Auth & Google (ONLY if configured) */}
+            {/* Keep Google visible when unavailable so setup limitations are clear. */}
             <div className="mt-3 space-y-2.5">
               <button
                 type="button"
@@ -406,15 +406,20 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
                 <span>Create account</span>
               </button>
 
-              {googleOAuthConfigured && (
-                <button
-                  type="button"
-                  data-testid="signin-entry-google-btn"
-                  onClick={() => openAuthModal({ mode: 'signin' })}
-                  className="cinema-btn w-full min-h-[46px] px-5 rounded-xl bg-[#F5F1E9] hover:bg-white text-[#0B0C10] text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
-                >
-                  <span>Continue with Google</span>
-                </button>
+              <button
+                type="button"
+                data-testid="signin-entry-google-btn"
+                disabled={!googleOAuthConfigured}
+                aria-disabled={!googleOAuthConfigured}
+                onClick={() => openAuthModal({ mode: 'signin' })}
+                className="cinema-btn w-full min-h-[46px] px-5 rounded-xl bg-[#F5F1E9] hover:bg-white disabled:bg-[#242730] disabled:text-[#858B96] disabled:cursor-not-allowed text-[#0B0C10] text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
+              >
+                <span>Continue with Google</span>
+              </button>
+              {!googleOAuthConfigured && (
+                <p role="note" className="text-center text-[11px] leading-relaxed text-[#9DA3AD]">
+                  Google sign-in is unavailable until the project owner configures OAuth.
+                </p>
               )}
             </div>
 

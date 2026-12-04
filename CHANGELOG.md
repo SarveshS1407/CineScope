@@ -2,6 +2,18 @@
 
 All notable changes to **CineScope** are documented in this file.
 
+## [Unreleased] — Mobile Launch and Onboarding Reliability
+
+### Changed
+- Made onboarding city selection start with the user's saved supported city, defaulting to Chennai when no valid preference exists.
+- Validated saved guest and legacy city preferences against CineScope's supported city list.
+- Changed the splash progress value to reflect completed authentication and collage initialization checks only; decorative poster loading no longer implies invented progress.
+- Kept Google sign-in visible in onboarding and disabled it with an explanation until OAuth is configured.
+
+### Added
+- Added city validation and truthful splash-progress unit coverage.
+- Added [`docs/MOBILE_EXPERIENCE_PLAN.md`](./docs/MOBILE_EXPERIENCE_PLAN.md) with audited milestones, completion gates, and provider/Android constraints.
+
 ## [2026-12-04] — Repository Initialization
 
 ### Changed

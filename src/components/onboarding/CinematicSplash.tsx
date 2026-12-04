@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import type { IconicFilmTile } from '../../server/cinemaCollage';
+import { resolveStartupProgressPercent } from '../../utils/onboardingFlow';
 import { CineScopeLogo } from '../common/CineScopeLogo';
 
 interface CinematicSplashProps {
@@ -166,7 +167,6 @@ export const CinematicSplash: React.FC<CinematicSplashProps> = ({
   const prefersReducedMotion = useReducedMotion();
   const [minTimeElapsed, setMinTimeElapsed] = useState(false);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const [loadedImageCount, setLoadedImageCount] = useState(0);
 
   const onCompleteRef = React.useRef(onComplete);
   onCompleteRef.current = onComplete;
@@ -210,17 +210,10 @@ export const CinematicSplash: React.FC<CinematicSplashProps> = ({
 
   const validTiles = tiles.filter((t) => !failedImages[t.id]);
   const ambientBackdrop = validTiles[1]?.backdropUrl || validTiles[0]?.backdropUrl || '';
-  const targetImages = Math.max(1, Math.min(8, validTiles.length));
-  const imageFraction = Math.min(1, loadedImageCount / targetImages);
-  const realProgress = Math.min(
-    1,
-    0.16 +
-      (authResolved ? 0.24 : 0) +
-      (collageLoaded ? 0.24 : 0) +
-      imageFraction * 0.24 +
-      (minTimeElapsed ? 0.12 : 0),
-  );
-  const progressPercent = Math.round(realProgress * 100);
+  // Report only the two startup prerequisites this screen can observe. Poster
+  // imagery is decorative and does not delay entry into the app.
+  const completedStartupTasks = Number(authResolved) + Number(collageLoaded);
+  const progressPercent = resolveStartupProgressPercent(authResolved, collageLoaded);
 
   return (
     <motion.div
@@ -282,7 +275,6 @@ export const CinematicSplash: React.FC<CinematicSplashProps> = ({
                 src={imgUrl}
                 alt={`${tile.title} (${tile.year})`}
                 referrerPolicy="no-referrer"
-                onLoad={() => setLoadedImageCount((c) => c + 1)}
                 onError={() => setFailedImages((prev) => ({ ...prev, [tile.id]: true }))}
                 className="w-full h-full object-cover"
               />
@@ -359,6 +351,7 @@ export const CinematicSplash: React.FC<CinematicSplashProps> = ({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={progressPercent}
+          aria-valuetext={`${completedStartupTasks} of 2 startup checks complete`}
           className="mt-8 w-44 sm:w-52 flex flex-col items-center gap-2"
         >
           <div className="relative w-full h-3.5 rounded-full bg-[#17191E]/90 border border-white/18 overflow-hidden px-1.5 flex items-center">
@@ -381,8 +374,8 @@ export const CinematicSplash: React.FC<CinematicSplashProps> = ({
 
             {/* Warm champagne-to-coral illuminated film progress fill */}
             <motion.div
-              initial={{ scaleX: 0.12 }}
-              animate={{ scaleX: realProgress }}
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: progressPercent / 100 }}
               transition={{
                 duration: prefersReducedMotion ? 0.12 : 0.35,
                 ease: [0.22, 1, 0.36, 1],

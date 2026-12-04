@@ -106,6 +106,10 @@ export function resolveAppLaunchFlow(params: {
 
 export type PostSplashDestination = 'signin' | 'city' | 'enter_app';
 
+export function resolveStartupProgressPercent(authResolved: boolean, collageLoaded: boolean): number {
+  return Math.round(((Number(authResolved) + Number(collageLoaded)) / 2) * 100);
+}
+
 /**
  * Deterministic transition after the Cinematic Splash screen finishes:
  * - Returning user with confirmed city ('returning_splash' && hasSelectedCity) -> 'enter_app'
