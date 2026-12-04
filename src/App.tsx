@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Building2, Compass, Heart, Moon, RotateCcw, Search, Sun, User, Users } from 'lucide-react';
 import {
@@ -217,6 +218,13 @@ function CineScopeAppShell() {
     updateAccountProfile,
     consumePendingRedirect,
   } = useAuth();
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    // Apply the dark-canvas status bar after Capacitor's system-bar inset setup,
+    // which can otherwise leave dark glyphs over CineScope's dark launch screen.
+    void StatusBar.setStyle({ style: Style.Dark });
+  }, []);
 
   // Complete Cinematic Entry Flow:
   // - splash_to_auth_city: Splash (Collage A) -> Sign In / Sign Up / Guest (Collage B) -> City Selection -> Arrival -> Homepage

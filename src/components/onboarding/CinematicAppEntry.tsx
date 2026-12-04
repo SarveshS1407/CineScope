@@ -62,7 +62,19 @@ export const CinematicAppEntry: React.FC<CinematicAppEntryProps> = ({
   // Fetch both distinct all-time iconic cinema collage sets once on launch
   useEffect(() => {
     let active = true;
-    fetch(resolveApiUrl('/api/onboarding/cinema-collage'))
+    let collageUrl: string;
+    try {
+      collageUrl = resolveApiUrl('/api/onboarding/cinema-collage');
+    } catch {
+      // A packaged offline build can still use the local splash treatment and
+      // continue onboarding; missing backend configuration must not crash React.
+      setCollageLoaded(true);
+      return () => {
+        active = false;
+      };
+    }
+
+    fetch(collageUrl)
       .then((res) => (res.ok ? res.json() : null))
       .then((data: CinemaCollagePayload | null) => {
         if (!active || !data) return;

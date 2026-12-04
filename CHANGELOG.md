@@ -11,6 +11,9 @@ All notable changes to **CineScope** are documented in this file.
 - Report unavailable catalog data accurately instead of labeling an empty feed as demonstration data.
 - Bound homepage movie and IMAX discovery requests to 10 seconds so a slow/unavailable District connection reaches the retry state promptly.
 - Split the Three.js auditorium canvas into an on-demand chunk, loaded only when a user switches to 3D.
+- Prevented missing API configuration in an offline Android build from throwing during splash collage setup and unmounting the React app.
+- Built and installed the debug APK on an API 35 emulator; verified fresh-install guest onboarding through city selection, home, and cinema navigation with the live feed unavailable.
+- Matched Android splash, status-bar, and navigation-bar surfaces to CineScope's dark canvas and explicitly applied light status-bar glyphs after native startup.
 
 ### Changed
 - Made onboarding city selection start with the user's saved supported city, defaulting to Chennai when no valid preference exists.

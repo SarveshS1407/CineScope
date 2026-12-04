@@ -18,13 +18,15 @@ bun install --frozen-lockfile
 bun run android:debug
 ```
 
-The APK is generated at `android/app/build/outputs/apk/debug/app-debug.apk`. Install on an attached device with:
+The APK is generated at `android/app/build/outputs/apk/debug/app-debug.apk`; a convenience copy named `CineScope-debug.apk` is created beside it for sharing. Install on an attached device with:
 
 ```bash
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
 Without a public API origin, the APK can verify the native shell and offline navigation but cannot verify account, live discovery, or booking-provider journeys. A connected device or emulator is required to verify installation and device behavior.
+
+The offline debug APK was installed on an API 35 arm64 emulator. Fresh-install splash, guest entry, Chennai city selection, homepage unavailable-feed state, and cinema navigation rendered successfully. The APK is for testing only and uses Android's debug signing key.
 
 ## Release signing
 
