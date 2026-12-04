@@ -14,6 +14,7 @@ import { useAuth } from '../../context/AuthContext';
 import { AuthApiError } from '../../services/authApi';
 import { isValidEmail } from '../../utils/passwordPolicy';
 import { CineScopeLogo } from '../common/CineScopeLogo';
+import { ClassicFilmArtwork, SIGNIN_CLASSIC_ARTWORK } from './ClassicFilmArtwork';
 
 interface CinematicSignInEntryProps {
   tiles: IconicFilmTile[];
@@ -120,7 +121,10 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
     }
   };
 
-  const mobileStripTiles = validTiles.slice(0, 5);
+  const mobileStripEntries = Array.from({ length: 3 }, (_, idx) => ({
+    tile: validTiles[idx],
+    fallback: SIGNIN_CLASSIC_ARTWORK[idx],
+  }));
 
   return (
     <motion.section
@@ -178,13 +182,12 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
         <div className="hidden lg:block absolute inset-0">
           {DESKTOP_PERIPHERY_FRAMES.map((frame, idx) => {
             const tile = validTiles[(idx + 1) % Math.max(1, validTiles.length)];
-            if (!tile) return null;
-            const src = frame.useBackdrop ? tile.backdropUrl : tile.posterUrl;
+            const fallback = SIGNIN_CLASSIC_ARTWORK[idx];
             return (
               <motion.div
-                key={`signin-frag-${tile.id}-${idx}`}
-                data-collage-film={tile.title}
-                data-collage-industry={tile.industry}
+                key={`signin-frag-${tile?.id ?? fallback.title}-${idx}`}
+                data-collage-film={tile?.title ?? fallback.title}
+                data-collage-industry={tile?.industry ?? fallback.industry}
                 initial={
                   prefersReducedMotion
                     ? { opacity: 0.92, rotate: frame.rotate }
@@ -203,14 +206,20 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
                 }}
                 className={`absolute rounded-2xl overflow-hidden border border-white/18 bg-[#17191E] shadow-[0_24px_60px_-18px_rgba(0,0,0,0.88)] ${frame.className}`}
               >
-                <img
-                  src={src}
-                  alt={`${tile.title} (${tile.year})`}
-                  referrerPolicy="no-referrer"
-                  onError={() => setFailedImages((prev) => ({ ...prev, [tile.id]: true }))}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0B0C10]/32 via-transparent to-white/6" />
+                {tile ? (
+                  <>
+                    <img
+                      src={frame.useBackdrop ? tile.backdropUrl : tile.posterUrl}
+                      alt={`${tile.title} (${tile.year})`}
+                      referrerPolicy="no-referrer"
+                      onError={() => setFailedImages((prev) => ({ ...prev, [tile.id]: true }))}
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0B0C10]/32 via-transparent to-white/6" />
+                  </>
+                ) : (
+                  <ClassicFilmArtwork film={fallback} index={idx + 5} />
+                )}
               </motion.div>
             );
           })}
@@ -234,39 +243,44 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
       </div>
 
       {/* Main Responsive Stage */}
-      <div className="relative z-10 min-h-screen w-full max-w-6xl mx-auto px-4 sm:px-8 py-6 sm:py-10 flex flex-col justify-center lg:grid lg:grid-cols-12 lg:items-center gap-6 lg:gap-10">
+      <div className="relative z-10 min-h-screen w-full max-w-6xl mx-auto px-4 sm:px-8 py-4 sm:py-10 flex flex-col justify-center lg:grid lg:grid-cols-12 lg:items-center gap-4 lg:gap-10">
         {/* Mobile-first Composed Iconic Poster Strip (deliberately framed, never randomly cropped) */}
-        {mobileStripTiles.length > 0 && (
+        {mobileStripEntries.length > 0 && (
           <div
             aria-hidden="true"
             className="lg:hidden w-full max-w-md mx-auto pt-1 flex items-center justify-center gap-2.5"
           >
-            {mobileStripTiles.map((tile, idx) => {
-              const elevated = idx === 2;
-              const side = idx === 1 || idx === 3;
+            {mobileStripEntries.map(({ tile, fallback }, idx) => {
+              const elevated = idx === 1;
+              const side = !elevated;
+              const title = tile?.title ?? fallback.title;
               return (
                 <motion.div
-                  key={`mobile-strip-${tile.id}`}
-                  data-collage-film={tile.title}
-                  data-collage-industry={tile.industry}
+                  key={`mobile-strip-${tile?.id ?? fallback.title}`}
+                  data-collage-film={title}
+                  data-collage-industry={tile?.industry ?? fallback.industry}
                   initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
                   animate={{ opacity: elevated ? 1 : side ? 0.92 : 0.72, y: elevated ? -4 : 0 }}
                   transition={{ duration: 0.45, delay: idx * 0.04 }}
                   className={`rounded-xl overflow-hidden border border-white/20 bg-[#17191E] shadow-xl shrink-0 ${
                     elevated
-                      ? 'w-[76px] aspect-[2/3] ring-1 ring-[#D8B56D]/55'
+                    ? 'w-[74px] aspect-[2/3] ring-1 ring-[#D8B56D]/55'
                       : side
                         ? 'w-[62px] aspect-[2/3]'
-                        : 'w-[50px] aspect-[2/3]'
+                        : 'w-[62px] aspect-[2/3]'
                   }`}
                 >
-                  <img
-                    src={tile.posterUrl}
-                    alt={tile.title}
-                    referrerPolicy="no-referrer"
-                    onError={() => setFailedImages((prev) => ({ ...prev, [tile.id]: true }))}
-                    className="w-full h-full object-cover"
-                  />
+                  {tile ? (
+                    <img
+                      src={tile.posterUrl}
+                      alt={tile.title}
+                      referrerPolicy="no-referrer"
+                      onError={() => setFailedImages((prev) => ({ ...prev, [tile.id]: true }))}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <ClassicFilmArtwork film={fallback} index={idx} compact />
+                  )}
                 </motion.div>
               );
             })}
@@ -283,23 +297,23 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
           transition={{ duration: prefersReducedMotion ? 0.1 : 0.46, delay: 0.06, ease: [0.22, 1, 0.36, 1] }}
           className="lg:col-span-6 w-full max-w-[430px] mx-auto lg:ml-auto lg:mr-0"
         >
-          <div className="rounded-3xl bg-[#12141B]/86 backdrop-blur-xl border border-white/15 p-6 sm:p-8 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92)]">
+          <div className="rounded-3xl bg-[#12141B]/86 backdrop-blur-xl border border-white/15 p-5 sm:p-8 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.92)]">
             {/* Branding & Header */}
-            <div className="flex flex-col items-center sm:items-start text-center sm:text-left mb-6">
-              <CineScopeLogo size="md" variant="horizontal" tone="dark" />
+            <div className="flex flex-col items-center sm:items-start text-center sm:text-left mb-4 sm:mb-6">
+              <CineScopeLogo size="sm" variant="horizontal" tone="dark" />
               <h1
-                className="mt-5 text-2xl sm:text-[28px] font-semibold tracking-[-0.02em] text-[#F5F1E9] leading-tight"
+                className="mt-3 sm:mt-5 text-xl sm:text-[28px] font-semibold tracking-[-0.02em] text-[#F5F1E9] leading-tight"
                 style={{ fontFamily: "'Playfair Display', Georgia, serif" }}
               >
                 Welcome to CineScope
               </h1>
               <p className="mt-1.5 text-xs sm:text-sm text-[#B5BBC6] leading-relaxed">
-                Discover cinema. Find your next favourite film. Experience the big screen.
+                Discover cinema. Find your next favourite film.
               </p>
             </div>
 
             {/* Real Inline Email Sign-In Form */}
-            <form onSubmit={handleSignInSubmit} className="space-y-3.5" noValidate>
+            <form onSubmit={handleSignInSubmit} className="space-y-3" noValidate>
               {error && (
                 <div
                   role="alert"
@@ -327,7 +341,7 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
                   data-testid="signin-entry-email"
-                  className="w-full min-h-[46px] rounded-xl bg-[#0B0C10]/80 border border-white/14 px-3.5 text-sm text-[#F5F1E9] placeholder:text-[#7E8594] focus:outline-none focus:border-[#F16B61] focus:ring-2 focus:ring-[#F16B61]/20 transition-all"
+                  className="w-full min-h-[42px] rounded-xl bg-[#0B0C10]/80 border border-white/14 px-3.5 text-sm text-[#F5F1E9] placeholder:text-[#7E8594] focus:outline-none focus:border-[#F16B61] focus:ring-2 focus:ring-[#F16B61]/20 transition-all"
                 />
               </div>
 
@@ -357,7 +371,7 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
                     data-testid="signin-entry-password"
-                    className="w-full min-h-[46px] rounded-xl bg-[#0B0C10]/80 border border-white/14 pl-3.5 pr-11 text-sm text-[#F5F1E9] placeholder:text-[#7E8594] focus:outline-none focus:border-[#F16B61] focus:ring-2 focus:ring-[#F16B61]/20 transition-all"
+                    className="w-full min-h-[42px] rounded-xl bg-[#0B0C10]/80 border border-white/14 pl-3.5 pr-11 text-sm text-[#F5F1E9] placeholder:text-[#7E8594] focus:outline-none focus:border-[#F16B61] focus:ring-2 focus:ring-[#F16B61]/20 transition-all"
                   />
                   <button
                     type="button"
@@ -378,7 +392,7 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
                 type="submit"
                 disabled={submitting}
                 data-testid="signin-entry-submit-btn"
-                className="cinema-btn cinema-cta-sweep w-full min-h-[48px] px-5 rounded-xl bg-[#F16B61] hover:bg-[#E05A50] disabled:opacity-60 text-[#0B0C10] text-sm font-bold flex items-center justify-center gap-2 shadow-[0_12px_30px_-12px_rgba(241,107,97,0.55)] transition-all active:scale-[0.99]"
+                className="cinema-btn cinema-cta-sweep w-full min-h-[44px] px-5 rounded-xl bg-[#F16B61] hover:bg-[#E05A50] disabled:opacity-60 text-[#0B0C10] text-sm font-bold flex items-center justify-center gap-2 shadow-[0_12px_30px_-12px_rgba(241,107,97,0.55)] transition-all active:scale-[0.99]"
               >
                 {submitting ? (
                   <>
@@ -395,12 +409,12 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
             </form>
 
             {/* Keep Google visible when unavailable so setup limitations are clear. */}
-            <div className="mt-3 space-y-2.5">
+            <div className="mt-2 space-y-2">
               <button
                 type="button"
                 data-testid="signin-entry-create-account-btn"
                 onClick={() => openAuthModal({ mode: 'signup' })}
-                className="cinema-btn w-full min-h-[46px] px-5 rounded-xl bg-[#1D2028]/90 hover:bg-[#262A34] border border-white/12 hover:border-[#D8B56D]/55 text-[#F5F1E9] text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
+                className="cinema-btn w-full min-h-[42px] px-5 rounded-xl bg-[#1D2028]/90 hover:bg-[#262A34] border border-white/12 hover:border-[#D8B56D]/55 text-[#F5F1E9] text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
               >
                 <UserPlus className="w-4 h-4 text-[#D8B56D]" aria-hidden="true" />
                 <span>Create account</span>
@@ -412,19 +426,19 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
                 disabled={!googleOAuthConfigured}
                 aria-disabled={!googleOAuthConfigured}
                 onClick={() => openAuthModal({ mode: 'signin' })}
-                className="cinema-btn w-full min-h-[46px] px-5 rounded-xl bg-[#F5F1E9] hover:bg-white disabled:bg-[#242730] disabled:text-[#858B96] disabled:cursor-not-allowed text-[#0B0C10] text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
+                className="cinema-btn w-full min-h-[42px] px-5 rounded-xl bg-[#F5F1E9] hover:bg-white disabled:bg-[#242730] disabled:text-[#858B96] disabled:cursor-not-allowed text-[#0B0C10] text-sm font-semibold flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
               >
                 <span>Continue with Google</span>
               </button>
               {!googleOAuthConfigured && (
-                <p role="note" className="text-center text-[11px] leading-relaxed text-[#9DA3AD]">
-                  Google sign-in is unavailable until the project owner configures OAuth.
+                <p role="note" className="text-center text-[10px] leading-snug text-[#9DA3AD]">
+                  Google sign-in needs owner setup.
                 </p>
               )}
             </div>
 
             {/* Subtle Divider */}
-            <div className="relative my-4 flex items-center">
+            <div className="relative my-3 flex items-center">
               <div className="flex-1 border-t border-white/10" />
               <span className="px-3 text-[11px] uppercase tracking-[0.14em] text-[#9DA3AD]">
                 or
@@ -437,7 +451,7 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
               type="button"
               data-testid="signin-entry-guest-btn"
               onClick={onContinueAsGuest}
-              className="cinema-btn w-full min-h-[48px] px-5 rounded-xl bg-transparent hover:bg-white/6 border border-[#D8B56D]/50 hover:border-[#D8B56D] text-[#F5F1E9] text-sm font-semibold flex items-center justify-between gap-2 transition-all active:scale-[0.99]"
+              className="cinema-btn w-full min-h-[44px] px-5 rounded-xl bg-transparent hover:bg-white/6 border border-[#D8B56D]/50 hover:border-[#D8B56D] text-[#F5F1E9] text-sm font-semibold flex items-center justify-between gap-2 transition-all active:scale-[0.99]"
             >
               <span className="inline-flex items-center gap-2.5">
                 <Compass className="w-4 h-4 text-[#D8B56D]" aria-hidden="true" />

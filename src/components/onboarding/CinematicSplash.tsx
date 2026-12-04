@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import type { IconicFilmTile } from '../../server/cinemaCollage';
 import { resolveStartupProgressPercent } from '../../utils/onboardingFlow';
 import { CineScopeLogo } from '../common/CineScopeLogo';
+import { ClassicFilmArtwork, SPLASH_CLASSIC_ARTWORK } from './ClassicFilmArtwork';
 
 interface CinematicSplashProps {
   mode: 'first_time' | 'returning';
@@ -246,13 +247,12 @@ export const CinematicSplash: React.FC<CinematicSplashProps> = ({
       >
         {SPLASH_SLOTS.map((slot, idx) => {
           const tile = validTiles[idx];
-          if (!tile) return null;
-          const imgUrl = slot.useBackdrop ? tile.backdropUrl : tile.posterUrl;
+          const fallback = SPLASH_CLASSIC_ARTWORK[idx % SPLASH_CLASSIC_ARTWORK.length];
           return (
             <motion.div
-              key={`${tile.id}-${idx}`}
-              data-collage-film={tile.title}
-              data-collage-industry={tile.industry}
+              key={`${tile?.id ?? fallback.title}-${idx}`}
+              data-collage-film={tile?.title ?? fallback.title}
+              data-collage-industry={tile?.industry ?? fallback.industry}
               initial={
                 prefersReducedMotion
                   ? { opacity: 0.88, rotate: slot.rotate }
@@ -271,15 +271,20 @@ export const CinematicSplash: React.FC<CinematicSplashProps> = ({
               style={{ zIndex: slot.zIndex }}
               className={`absolute rounded-2xl overflow-hidden border border-white/18 bg-[#17191E] shadow-[0_24px_60px_-16px_rgba(0,0,0,0.85)] ${slot.mobileClass} ${slot.desktopClass}`}
             >
-              <img
-                src={imgUrl}
-                alt={`${tile.title} (${tile.year})`}
-                referrerPolicy="no-referrer"
-                onError={() => setFailedImages((prev) => ({ ...prev, [tile.id]: true }))}
-                className="w-full h-full object-cover"
-              />
-              {/* Subtle warm cinema sheen */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0B0C10]/25 via-transparent to-white/6" />
+              {tile ? (
+                <>
+                  <img
+                    src={slot.useBackdrop ? tile.backdropUrl : tile.posterUrl}
+                    alt={`${tile.title} (${tile.year})`}
+                    referrerPolicy="no-referrer"
+                    onError={() => setFailedImages((prev) => ({ ...prev, [tile.id]: true }))}
+                    className="h-full w-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0B0C10]/25 via-transparent to-white/6" />
+                </>
+              ) : (
+                <ClassicFilmArtwork film={fallback} index={idx} />
+              )}
             </motion.div>
           );
         })}
@@ -291,7 +296,7 @@ export const CinematicSplash: React.FC<CinematicSplashProps> = ({
         className="pointer-events-none absolute inset-0 z-10"
         style={{
           background:
-            'radial-gradient(ellipse 56% 48% at 50% 50%, rgba(11,12,16,0.92) 0%, rgba(11,12,16,0.68) 38%, rgba(11,12,16,0.24) 72%, rgba(11,12,16,0.38) 100%)',
+            'radial-gradient(ellipse 56% 48% at 50% 50%, rgba(11,12,16,0.92) 0%, rgba(11,12,16,0.64) 38%, rgba(11,12,16,0.18) 72%, rgba(11,12,16,0.10) 100%)',
         }}
       />
 

@@ -5,6 +5,9 @@ All notable changes to **CineScope** are documented in this file.
 ## [Unreleased] — Mobile Experience
 
 ### Fixed
+- Added a visible classic-film collage fallback to the splash and sign-in screens when TMDB poster data is unavailable, using typographic artwork rather than fabricated poster images.
+- Clarified that verified movie listings require the secure CineScope live service in Android builds without an API origin.
+- Brightened the splash artwork around the central brand spotlight and tightened the sign-in layout for smaller phone screens.
 - Removed simulated checkout, simulated paid reservations, local reconstructed-seat holds, and fake confirmation/cancellation responses. Booking now reports unavailable until an authorized provider reservation flow is integrated.
 - Relabeled the thermal ticket UI as a seat-selection preview and state explicitly that no seat is held and no ticket or booking confirmation exists.
 - Clear legacy local seat holds and simulated booking records on server startup.

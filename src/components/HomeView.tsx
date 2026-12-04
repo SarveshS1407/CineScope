@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import {
   ArrowUpRight,
   MapPin,
@@ -98,6 +99,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [seatModalLoading, setSeatModalLoading] = useState<boolean>(false);
   const [seatModalError, setSeatModalError] = useState<string | null>(null);
   const inFlightRef = useRef(false);
+  const liveServiceNotConfigured =
+    Capacitor.isNativePlatform() && !import.meta.env.VITE_API_BASE_URL?.trim();
 
   const loadMovies = async () => {
     setLoading(true);
@@ -449,9 +452,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
         <CinemaEmptyState
           testId="home-movies-unavailable"
           icon="reel"
-          title="Cinema listings are temporarily unavailable."
-          description="Our projection feed is momentarily offline. Refresh to reconnect live showtimes."
-          primaryActionLabel="Retry feed"
+          title={liveServiceNotConfigured ? 'Live movie listings need a connection.' : 'Cinema listings are temporarily unavailable.'}
+          description={
+            liveServiceNotConfigured
+              ? 'Verified movies and showtimes will appear here once this app is connected to CineScope’s secure live service.'
+              : 'Our live cinema feed is unavailable right now. Try again to reconnect to verified showtimes.'
+          }
+          primaryActionLabel="Try again"
           onPrimaryAction={loadMovies}
         />
       ) : movies.length === 0 ? (
