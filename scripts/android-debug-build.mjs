@@ -1,6 +1,6 @@
 import { config as loadEnv } from 'dotenv';
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { copyFileSync, existsSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
@@ -77,6 +77,10 @@ run('bun', ['run', 'build']);
 run('bunx', ['cap', 'sync', 'android']);
 run('./gradlew', ['assembleDebug'], path.join(process.cwd(), 'android'));
 
+const apkPath = path.join(process.cwd(), 'android/app/build/outputs/apk/debug/app-debug.apk');
+const namedApkPath = path.join(process.cwd(), 'android/app/build/outputs/apk/debug/CineScope-debug.apk');
+copyFileSync(apkPath, namedApkPath);
+
 console.log(
-  `Debug APK ready: ${path.join(process.cwd(), 'android/app/build/outputs/apk/debug/app-debug.apk')}`,
+  `Debug APK ready: ${namedApkPath}`,
 );

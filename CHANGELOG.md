@@ -27,6 +27,7 @@ All notable changes to **CineScope** are documented in this file.
 - Added city validation and truthful splash-progress unit coverage.
 - Added [`docs/MOBILE_EXPERIENCE_PLAN.md`](./docs/MOBILE_EXPERIENCE_PLAN.md) with audited milestones, completion gates, and provider/Android constraints.
 - Added Capacitor 8 Android shell configuration, native back-button/status-bar/keyboard settings, and a debug build script that verifies a configured HTTPS CineScope API or produces an explicit offline-capable APK when no API origin is set.
+- Make `bun run android:debug` emit the shareable `CineScope-debug.apk` alongside Gradle's default debug artifact.
 - Added a shared API-origin resolver for native and web API requests and restricted credentialed CORS to Capacitor local origins.
 - Built and verified an offline-capable Android debug APK; live services remain unavailable until a CineScope HTTPS API and authorized providers are configured.
 
