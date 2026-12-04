@@ -19,49 +19,8 @@ export interface BootstrapPayload {
   shows: Show[];
   bookings: Booking[];
   ingestion?: IngestionSnapshot;
-  dataMode: 'demonstration' | 'hybrid-live';
+  dataMode: 'unavailable' | 'hybrid-live';
 }
-
-export interface PaymentIntentResult {
-  provider: 'Razorpay (Simulated Sandbox)';
-  simulatedPaymentToken: string;
-  methodLabel: string;
-  isSimulated: true;
-  chargedRealMoney: false;
-}
-
-export interface PaymentProvider {
-  readonly name: string;
-  readonly isLiveEnabled: boolean;
-  simulateCheckout(params: {
-    amountInr: number;
-    method: 'UPI' | 'CARD' | 'NETBANKING';
-    identifier: string;
-  }): Promise<PaymentIntentResult>;
-}
-
-export const simulatedRazorpayProvider: PaymentProvider = {
-  name: 'Razorpay (Simulation Mode)',
-  isLiveEnabled: false,
-  async simulateCheckout({ method, identifier }) {
-    await new Promise((resolve) => setTimeout(resolve, 450));
-    const suffix = identifier.trim().slice(-4) || 'DEMO';
-    const methodLabel =
-      method === 'UPI'
-        ? `UPI Simulation (${identifier.trim() || 'demo@upi'})`
-        : method === 'NETBANKING'
-          ? `NetBanking Simulation (${identifier.trim() || 'Demo Bank'})`
-          : `Card Simulation (•••• ${suffix})`;
-
-    return {
-      provider: 'Razorpay (Simulated Sandbox)',
-      simulatedPaymentToken: `sim_rzp_${Date.now().toString(36)}`,
-      methodLabel,
-      isSimulated: true,
-      chargedRealMoney: false,
-    };
-  },
-};
 
 export interface ShowSeatsPayload {
   show: Show;
@@ -128,24 +87,6 @@ export async function releaseSeatsOnServer(showId: string, sessionId: string): P
       fallbackErrorMessage: 'Could not release held seats.',
     },
   );
-}
-
-export async function confirmBookingOnServer(payload: {
-  showId: string;
-  seatIds: string[];
-  sessionId: string;
-  userId: string;
-  simulatedPaymentToken: string;
-  paymentMethodLabel: string;
-}): Promise<{ booking: Booking }> {
-  return fetchJsonApi<{ booking: Booking }>('/api/bookings', {
-    init: {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-    },
-    fallbackErrorMessage: 'Booking confirmation failed.',
-  });
 }
 
 export async function cancelBookingOnServer(bookingId: string): Promise<{ booking: Booking }> {
@@ -300,6 +241,7 @@ export async function discoverDistrictMovies(params: {
   if (params.precise) qs.set('precise', 'true');
   return fetchJsonApi(`/api/district-mcp/discover?${qs.toString()}`, {
     fallbackErrorMessage: 'Cinema listings are temporarily unavailable.',
+    timeoutMs: 10_000,
   });
 }
 
@@ -447,7 +389,7 @@ export interface ClientImaxSpotlightResult {
 export async function fetchImaxSpotlight(city: string): Promise<ClientImaxSpotlightResult> {
   return fetchJsonApi<ClientImaxSpotlightResult>(
     `/api/district-mcp/imax-spotlight?city=${encodeURIComponent(city)}`,
-    { fallbackErrorMessage: 'IMAX listings are temporarily unavailable.' },
+    { fallbackErrorMessage: 'IMAX listings are temporarily unavailable.', timeoutMs: 10_000 },
   );
 }
 

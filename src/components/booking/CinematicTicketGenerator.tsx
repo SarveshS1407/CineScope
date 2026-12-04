@@ -44,7 +44,7 @@ export interface TicketPreviewData {
 interface CinematicTicketGeneratorProps {
   data: TicketPreviewData;
   onEditSeats: () => void;
-  onContinueToPayment: () => void;
+  onCheckBookingAvailability: () => void;
 }
 
 type GeneratorStage = 'warming' | 'printing' | 'cutting' | 'ready';
@@ -66,13 +66,13 @@ const PREVIEW_BAR_WIDTHS = [
  *   perforations, monospace tabular receipt rows, and zigzag serrated sawtooth tear edge.
  *
  * STRICT BOOKING HONESTY RULE:
- * - Clearly stamped `BOOKING PREVIEW · PAYMENT REQUIRED` before real payment succeeds.
+ * - This is a visual seat-selection preview, never a ticket or booking confirmation.
  * - Never fabricates confirmed PNR/booking IDs or claims seats are held/paid.
  */
 export const CinematicTicketGenerator: React.FC<CinematicTicketGeneratorProps> = ({
   data,
   onEditSeats,
-  onContinueToPayment,
+  onCheckBookingAvailability,
 }) => {
   const prefersReduced = useReducedMotion();
   const isCompactViewport =
@@ -236,7 +236,7 @@ export const CinematicTicketGenerator: React.FC<CinematicTicketGeneratorProps> =
                 data-testid="ticket-preview-status-badge"
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#E5B36B]/14 border border-[#E5B36B]/40 text-[11px] font-mono font-semibold text-[#945B13] dark:text-[#E5B36B]"
               >
-                <span>BOOKING PREVIEW · PAYMENT REQUIRED</span>
+                <span>SEAT SELECTION PREVIEW · NOT A TICKET</span>
               </span>
             </>
           )}
@@ -566,9 +566,8 @@ export const CinematicTicketGenerator: React.FC<CinematicTicketGeneratorProps> =
             aria-hidden="true"
           />
           <span>
-            This is a <strong className="text-[#1A1C22] dark:text-[#F3EEE5]">live booking preview</strong>.
-            No seats are held or charged yet — a confirmed ticket &amp; entry QR are only issued
-            after payment succeeds.
+            This is a <strong className="text-[#1A1C22] dark:text-[#F3EEE5]">seat-selection preview</strong>.
+            No seats have been held, and this is not a ticket or booking confirmation.
           </span>
         </div>
 
@@ -576,15 +575,15 @@ export const CinematicTicketGenerator: React.FC<CinematicTicketGeneratorProps> =
           <MagneticButton
             type="button"
             maxPull={6}
-            onClick={onContinueToPayment}
-            data-testid="ticket-continue-payment-btn"
+            onClick={onCheckBookingAvailability}
+            data-testid="ticket-check-booking-btn"
             className="cinema-btn cinema-cta-sweep flex-1 min-h-[48px] px-5 rounded-xl text-sm font-bold inline-flex items-center justify-center gap-2 shadow-sm hover:brightness-95 transition-all"
             style={{
               backgroundColor: palette.accent,
               color: palette.inkOnAccent,
             }}
           >
-            <span>Continue to Payment · {formatINR(data.ticketSubtotal)}</span>
+            <span>Check booking availability</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </MagneticButton>
 

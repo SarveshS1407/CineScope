@@ -6,6 +6,7 @@ import type {
   GuestStatePayload,
   UserSessionInfo,
 } from '../domain/authTypes';
+import { resolveApiUrl } from './apiClient';
 
 /**
  * In-memory session token backup for environments where third-party iframe cookies
@@ -41,7 +42,7 @@ async function authFetch<T>(url: string, init: RequestInit = {}): Promise<T> {
     headers.set('Authorization', `Bearer ${inMemoryBearerToken}`);
   }
 
-  const res = await fetch(url, {
+  const res = await fetch(resolveApiUrl(url), {
     ...init,
     credentials: 'include',
     headers,
@@ -157,7 +158,7 @@ export async function verifyEmailWithToken(token: string): Promise<{
   user?: AuthUser;
   message: string;
 }> {
-  const res = await fetch('/api/auth/verify-email', {
+  const res = await fetch(resolveApiUrl('/api/auth/verify-email'), {
     method: 'POST',
     credentials: 'include',
     headers: {
@@ -210,7 +211,7 @@ export async function validateResetToken(token: string): Promise<{
   message: string;
 }> {
   const res = await fetch(
-    `/api/auth/reset-password/validate?token=${encodeURIComponent(token)}`,
+    resolveApiUrl(`/api/auth/reset-password/validate?token=${encodeURIComponent(token)}`),
     {
       method: 'GET',
       credentials: 'include',
@@ -281,7 +282,7 @@ export async function confirmAccountEmailChange(token: string): Promise<{
   user?: AuthUser;
   message: string;
 }> {
-  const res = await fetch('/api/auth/confirm-email-change', {
+  const res = await fetch(resolveApiUrl('/api/auth/confirm-email-change'), {
     method: 'POST',
     credentials: 'include',
     headers: {

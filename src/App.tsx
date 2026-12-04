@@ -1,4 +1,6 @@
 import React, { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { App as CapacitorApp } from '@capacitor/app';
+import { Capacitor } from '@capacitor/core';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Building2, Compass, Heart, Moon, RotateCcw, Search, Sun, User, Users } from 'lucide-react';
 import {
@@ -440,6 +442,26 @@ function CineScopeAppShell() {
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (!Capacitor.isNativePlatform()) return;
+    let active = true;
+    let listener: Awaited<ReturnType<typeof CapacitorApp.addListener>> | undefined;
+    void CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+      if (canGoBack) {
+        window.history.back();
+      } else {
+        void CapacitorApp.exitApp();
+      }
+    }).then((handle) => {
+      if (active) listener = handle;
+      else void handle.remove();
+    });
+    return () => {
+      active = false;
+      void listener?.remove();
+    };
   }, []);
 
   // Sync Tailwind v4 .dark class on <html>

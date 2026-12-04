@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { resolveApiUrl } from '../../services/apiClient';
 import type { CityName } from '../../domain/types';
 import type { CinemaCollagePayload, IconicFilmTile } from '../../server/cinemaCollage';
 import { useAuth } from '../../context/AuthContext';
@@ -61,7 +62,7 @@ export const CinematicAppEntry: React.FC<CinematicAppEntryProps> = ({
   // Fetch both distinct all-time iconic cinema collage sets once on launch
   useEffect(() => {
     let active = true;
-    fetch('/api/onboarding/cinema-collage')
+    fetch(resolveApiUrl('/api/onboarding/cinema-collage'))
       .then((res) => (res.ok ? res.json() : null))
       .then((data: CinemaCollagePayload | null) => {
         if (!active || !data) return;

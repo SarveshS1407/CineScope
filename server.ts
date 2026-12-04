@@ -6,11 +6,6 @@ import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, ThinkingLevel, Type } from '@google/genai';
 import {
-  calculateBookingPrice,
-  generateBookingReference,
-  SEAT_HOLD_DURATION_MS,
-} from './src/domain/bookingMath';
-import {
   generateSeatsForAuditorium,
   recommendSeatsDeterministically,
 } from './src/engine/auditoriumGeometry';
@@ -18,7 +13,6 @@ import type {
   Booking,
   Seat3D,
   SeatAdvisorPreference,
-  SeatCategory,
 } from './src/domain/types';
 import { CinemaDataIngestionService } from './src/server/ingestion/cinemaDataIngestionService';
 import { DistrictMcpService } from './src/server/districtMcp/districtMcpService';
@@ -80,6 +74,7 @@ function loadState(): PersistedState {
         // Scrub any legacy seeded or fictional movie bookings from previous demo runs
         const cleanedBookings = parsed.bookings.filter(
           (b) =>
+            b.isSimulated !== true &&
             b.id !== 'bk-seed-past-1' &&
             !String(b.movieId ?? '').startsWith('mov-') &&
             !String(b.cinemaId ?? '').startsWith('cin-'),
@@ -87,9 +82,10 @@ function loadState(): PersistedState {
         const cleanedState: PersistedState = {
           bookings: cleanedBookings,
           occupiedByShow: {},
-          holds: Array.isArray(parsed.holds) ? parsed.holds : [],
+          // Legacy holds were created against local estimated geometry, not a provider reservation.
+          holds: [],
         };
-        if (cleanedBookings.length !== parsed.bookings.length) {
+        if (cleanedBookings.length !== parsed.bookings.length || (parsed.holds?.length ?? 0) > 0) {
           saveState(cleanedState);
         }
         return cleanedState;
@@ -174,6 +170,21 @@ function getGeminiClient(): GoogleGenAI | null {
 
 async function startServer() {
   const app = express();
+  const allowedNativeOrigins = new Set(['https://localhost', 'capacitor://localhost']);
+  app.use((req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin && allowedNativeOrigins.has(origin)) {
+      res.setHeader('Access-Control-Allow-Origin', origin);
+      res.setHeader('Access-Control-Allow-Credentials', 'true');
+      res.setHeader('Vary', 'Origin');
+      if (req.method === 'OPTIONS') {
+        res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+        res.setHeader('Access-Control-Allow-Headers', 'Accept, Authorization, Content-Type, X-Requested-With');
+        return res.status(204).end();
+      }
+    }
+    next();
+  });
   app.use(express.json({ limit: '6mb' }));
 
   ingestionService.startScheduledSync();
@@ -219,7 +230,7 @@ async function startServer() {
       shows: catalogState.shows,
       bookings: userBookings,
       ingestion: catalogState.snapshot,
-      dataMode: catalogState.snapshot.overallDataState === 'LIVE' ? 'hybrid-live' : 'demonstration',
+      dataMode: catalogState.snapshot.overallDataState === 'LIVE' ? 'hybrid-live' : 'unavailable',
     });
   });
 
@@ -1025,251 +1036,39 @@ async function startServer() {
     return res.json(result);
   });
 
-  app.get('/api/shows/:showId/seats', (req, res) => {
-    const showId = req.params.showId;
-    const sessionId = String(req.query.sessionId || '');
-    const catalog = ingestionService.getCatalogState();
-    const show = catalog.shows.find((s) => s.id === showId);
-    if (!show) {
-      return res.status(404).json({ error: 'Show not found or cancelled.' });
-    }
-    const auditorium = catalog.auditoriums.find((a) => a.id === show.auditoriumId);
-    const seats = getLiveSeatsForShow(showId, sessionId);
-    if (!auditorium || !seats) {
-      return res.status(404).json({ error: 'Auditorium inventory unavailable.' });
-    }
-    return res.json({
-      show,
-      auditorium,
-      seats,
-      serverTime: Date.now(),
+  app.get('/api/shows/:showId/seats', (_req, res) => {
+    return res.status(410).json({
+      code: 'VERIFIED_SEAT_MAP_REQUIRED',
+      error: 'This local geometry endpoint is disabled. Load a provider-supplied seat map instead.',
     });
   });
 
-  app.post('/api/shows/:showId/hold', (req, res) => {
-    const showId = req.params.showId;
-    const { seatIds, sessionId } = req.body as { seatIds?: string[]; sessionId?: string };
-
-    if (!sessionId || !Array.isArray(seatIds)) {
-      return res.status(400).json({ error: 'Invalid hold request parameters.' });
-    }
-    if (seatIds.length > 6) {
-      return res.status(400).json({ error: 'You can select up to 6 seats per booking.' });
-    }
-
-    const catalog = ingestionService.getCatalogState();
-    const show = catalog.shows.find((s) => s.id === showId);
-    if (!show || show.status === 'CANCELLED') {
-      return res.status(404).json({ error: 'Show not found or has been cancelled.' });
-    }
-
-    const now = Date.now();
-    purgeExpiredHolds(now);
-
-    const occupied = new Set(db.occupiedByShow[showId] ?? show.initialOccupiedSeats);
-    const liveSeats = getLiveSeatsForShow(showId, sessionId) ?? [];
-    const seatById = new Map(liveSeats.map((s) => [s.id, s]));
-
-    // Validate all requested seats atomically before mutating state
-    for (const seatId of seatIds) {
-      const seat = seatById.get(seatId);
-      if (!seat) {
-        return res.status(400).json({ error: `Seat ${seatId} does not exist in this auditorium.` });
-      }
-      if (occupied.has(seatId)) {
-        return res.status(409).json({ error: `Seat ${seatId} has already been booked.` });
-      }
-      const conflictingHold = db.holds.find(
-        (h) =>
-          h.showId === showId &&
-          h.seatId === seatId &&
-          h.sessionId !== sessionId &&
-          h.expiresAt > now,
-      );
-      if (conflictingHold) {
-        return res
-          .status(409)
-          .json({ error: `Seat ${seatId} is temporarily held by another guest.` });
-      }
-    }
-
-    // Replace holds for this session on this show
-    const heldUntil = now + SEAT_HOLD_DURATION_MS;
-    db.holds = db.holds.filter((h) => !(h.showId === showId && h.sessionId === sessionId));
-    for (const seatId of seatIds) {
-      db.holds.push({ showId, seatId, sessionId, expiresAt: heldUntil });
-    }
-    saveState(db);
-
-    const updatedSeats = getLiveSeatsForShow(showId, sessionId) ?? [];
-    return res.json({ heldUntil, seats: updatedSeats });
-  });
-
-  app.delete('/api/shows/:showId/hold', (req, res) => {
-    const showId = req.params.showId;
-    const { sessionId } = (req.body ?? {}) as { sessionId?: string };
-    if (sessionId) {
-      db.holds = db.holds.filter((h) => !(h.showId === showId && h.sessionId === sessionId));
-      saveState(db);
-    }
-    return res.json({ released: true });
-  });
-
-  app.post('/api/bookings', async (req, res) => {
-    const {
-      showId,
-      seatIds,
-      sessionId,
-      userId,
-      simulatedPaymentToken,
-      paymentMethodLabel,
-    } = req.body as {
-      showId?: string;
-      seatIds?: string[];
-      sessionId?: string;
-      userId?: string;
-      simulatedPaymentToken?: string;
-      paymentMethodLabel?: string;
-    };
-
-    if (
-      !showId ||
-      !Array.isArray(seatIds) ||
-      seatIds.length === 0 ||
-      !sessionId ||
-      !simulatedPaymentToken
-    ) {
-      return res.status(400).json({ error: 'Incomplete booking confirmation request.' });
-    }
-
-    const catalog = ingestionService.getCatalogState();
-    const show = catalog.shows.find((s) => s.id === showId);
-    if (!show || show.status === 'CANCELLED') {
-      return res.status(404).json({ error: 'Show not found or has been cancelled.' });
-    }
-
-    const movie = catalog.movies.find((m) => m.id === show.movieId);
-    const cinema = catalog.cinemas.find((c) => c.id === show.cinemaId);
-    const audi = catalog.auditoriums.find((a) => a.id === show.auditoriumId);
-    if (!movie || !cinema || !audi) {
-      return res.status(500).json({ error: 'Catalog integrity error for selected show.' });
-    }
-
-    const now = Date.now();
-    purgeExpiredHolds(now);
-
-    const occupied = new Set(db.occupiedByShow[showId] ?? show.initialOccupiedSeats);
-    const conflictingHolds = new Set(
-      db.holds
-        .filter((h) => h.showId === showId && h.sessionId !== sessionId && h.expiresAt > now)
-        .map((h) => h.seatId),
-    );
-
-    // Mandatory pre-booking revalidation against authoritative provider / server inventory
-    const revalidation = await ingestionService.revalidateShowSeats({
-      showId,
-      seatIds,
-      currentlyOccupied: occupied,
-      conflictingHolds,
+  app.post('/api/shows/:showId/hold', (_req, res) => {
+    return res.status(403).json({
+      code: 'SEAT_HOLDS_UNAVAILABLE',
+      error: 'CineScope does not have provider authorization to hold seats.',
     });
-    if (!revalidation.available) {
-      return res.status(409).json({ error: revalidation.message });
-    }
-
-    const generated = generateSeatsForAuditorium(audi, revalidation.updatedBasePrice, occupied);
-    const seatById = new Map(generated.seats.map((s) => [s.id, s]));
-
-    const confirmedSeatRecords: Seat3D[] = [];
-    for (const seatId of seatIds) {
-      const seat = seatById.get(seatId);
-      if (!seat) {
-        return res.status(400).json({ error: `Invalid seat ID: ${seatId}` });
-      }
-      if (occupied.has(seatId)) {
-        return res
-          .status(409)
-          .json({ error: `Seat ${seatId} was just booked by another user.` });
-      }
-      if (conflictingHolds.has(seatId)) {
-        return res
-          .status(409)
-          .json({ error: `Seat ${seatId} is currently held by another session.` });
-      }
-      confirmedSeatRecords.push(seat);
-    }
-
-    // Server-side authoritative price recalculation
-    const priceBreakdown = calculateBookingPrice(confirmedSeatRecords);
-    const seatCategories: Record<string, SeatCategory> = {};
-    for (const s of confirmedSeatRecords) {
-      seatCategories[s.id] = s.category;
-    }
-
-    // Transactional commit: mark seats occupied and clear holds
-    const nextOccupied = Array.from(new Set([...occupied, ...seatIds]));
-    db.occupiedByShow[showId] = nextOccupied;
-    db.holds = db.holds.filter(
-      (h) => !(h.showId === showId && (h.sessionId === sessionId || seatIds.includes(h.seatId))),
-    );
-
-    const resolvedAuth = authStore.resolveSession(extractSessionToken(req));
-    const booking: Booking = {
-      id: `bk-${Date.now().toString(36)}`,
-      bookingReference: generateBookingReference(Date.now() + seatIds.length * 997),
-      userId: resolvedAuth ? resolvedAuth.user.id : 'guest-default',
-      showId: show.id,
-      movieId: movie.id,
-      movieTitle: movie.title,
-      moviePoster: movie.poster,
-      cinemaId: cinema.id,
-      cinemaName: cinema.name,
-      cinemaLocality: cinema.locality,
-      auditoriumName: audi.name,
-      date: show.date,
-      startTime: show.startTime,
-      language: show.language,
-      format: show.format,
-      seatIds: [...seatIds].sort(),
-      seatCategories,
-      priceBreakdown,
-      bookingStatus: 'UPCOMING',
-      paymentStatus: 'SIMULATED_PAID',
-      paymentMethodLabel: paymentMethodLabel || 'Simulated Payment',
-      isSimulated: true,
-      createdAt: new Date().toISOString(),
-    };
-
-    db.bookings.unshift(booking);
-    saveState(db);
-
-    return res.status(201).json({ booking });
   });
 
-  app.post('/api/bookings/:bookingId/cancel', (req, res) => {
-    const booking = db.bookings.find((b) => b.id === req.params.bookingId);
-    if (!booking) {
-      return res.status(404).json({ error: 'Booking not found.' });
-    }
-    if (booking.userId !== 'guest-default') {
-      const resolvedAuth = authStore.resolveSession(extractSessionToken(req));
-      if (!resolvedAuth || resolvedAuth.user.id !== booking.userId) {
-        return res.status(403).json({ error: 'You are not authorized to cancel this booking.' });
-      }
-    }
-    if (booking.bookingStatus !== 'UPCOMING') {
-      return res.status(400).json({ error: 'Only upcoming bookings can be cancelled.' });
-    }
+  app.delete('/api/shows/:showId/hold', (_req, res) => {
+    return res.status(403).json({
+      code: 'SEAT_HOLDS_UNAVAILABLE',
+      error: 'CineScope does not create local seat holds. No provider hold was released.',
+    });
+  });
 
-    booking.bookingStatus = 'CANCELLED';
-    booking.paymentStatus = 'REFUNDED';
+  app.post('/api/bookings', (_req, res) => {
+    return res.status(403).json({
+      code: 'BOOKING_UNAVAILABLE',
+      error: 'CineScope cannot create bookings until an authorized provider reservation flow is integrated.',
+    });
+  });
 
-    const existing = db.occupiedByShow[booking.showId] ?? [];
-    db.occupiedByShow[booking.showId] = existing.filter(
-      (seatId) => !booking.seatIds.includes(seatId),
-    );
-    saveState(db);
-
-    return res.json({ booking });
+  app.post('/api/bookings/:bookingId/cancel', (_req, res) => {
+    return res.status(403).json({
+      code: 'CANCELLATION_UNAVAILABLE',
+      error: 'CineScope cannot cancel provider bookings until an authorized cancellation flow is integrated.',
+    });
   });
 
   // -------------------------------------------------------------------------

@@ -4,6 +4,14 @@ All notable changes to **CineScope** are documented in this file.
 
 ## [Unreleased] — Mobile Experience
 
+### Fixed
+- Removed simulated checkout, simulated paid reservations, local reconstructed-seat holds, and fake confirmation/cancellation responses. Booking now reports unavailable until an authorized provider reservation flow is integrated.
+- Relabeled the thermal ticket UI as a seat-selection preview and state explicitly that no seat is held and no ticket or booking confirmation exists.
+- Clear legacy local seat holds and simulated booking records on server startup.
+- Report unavailable catalog data accurately instead of labeling an empty feed as demonstration data.
+- Bound homepage movie and IMAX discovery requests to 10 seconds so a slow/unavailable District connection reaches the retry state promptly.
+- Split the Three.js auditorium canvas into an on-demand chunk, loaded only when a user switches to 3D.
+
 ### Changed
 - Made onboarding city selection start with the user's saved supported city, defaulting to Chennai when no valid preference exists.
 - Validated saved guest and legacy city preferences against CineScope's supported city list.
@@ -15,6 +23,8 @@ All notable changes to **CineScope** are documented in this file.
 ### Added
 - Added city validation and truthful splash-progress unit coverage.
 - Added [`docs/MOBILE_EXPERIENCE_PLAN.md`](./docs/MOBILE_EXPERIENCE_PLAN.md) with audited milestones, completion gates, and provider/Android constraints.
+- Added Capacitor 8 Android shell configuration, native back-button/status-bar/keyboard settings, and a guarded debug build script requiring a reachable public HTTPS CineScope API.
+- Added a shared API-origin resolver for native and web API requests and restricted credentialed CORS to Capacitor local origins.
 
 ## [2026-12-04] — Repository Initialization
 

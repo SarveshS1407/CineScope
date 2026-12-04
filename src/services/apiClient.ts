@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+
 export class ApiResponseError extends Error {
   readonly status: number;
   readonly contentType: string;
@@ -24,6 +26,46 @@ export class ApiResponseError extends Error {
     this.isTimeout = Boolean(params.isTimeout);
     this.diagnostic = params.diagnostic ?? params.userMessage;
   }
+}
+
+export function resolveApiUrl(endpoint: string): string {
+  const configuredBase = import.meta.env.VITE_API_BASE_URL?.trim();
+  if (Capacitor.isNativePlatform()) {
+    if (!configuredBase) {
+      throw new ApiResponseError({
+        userMessage: 'CineScope needs its secure API server address configured before live listings can load.',
+        status: 0,
+        contentType: '',
+        endpoint,
+        diagnostic: 'VITE_API_BASE_URL is required for native builds.',
+      });
+    }
+
+    let base: URL;
+    try {
+      base = new URL(configuredBase);
+    } catch {
+      throw new ApiResponseError({
+        userMessage: 'CineScope could not read its API server address. Please update the app configuration.',
+        status: 0,
+        contentType: '',
+        endpoint,
+        diagnostic: 'VITE_API_BASE_URL must be an absolute HTTPS origin.',
+      });
+    }
+    if (base.protocol !== 'https:' || base.username || base.password || base.pathname !== '/') {
+      throw new ApiResponseError({
+        userMessage: 'CineScope requires a secure API server address before it can connect.',
+        status: 0,
+        contentType: '',
+        endpoint,
+        diagnostic: 'VITE_API_BASE_URL must be a credential-free HTTPS origin without a path.',
+      });
+    }
+    return new URL(endpoint, base).toString();
+  }
+
+  return configuredBase ? new URL(endpoint, configuredBase).toString() : endpoint;
 }
 
 function isDevMode(): boolean {
@@ -205,6 +247,7 @@ export async function fetchJsonApi<T>(
     timeoutMs?: number;
   },
 ): Promise<T> {
+  const requestUrl = resolveApiUrl(url);
   const headers = new Headers(options?.init?.headers);
   if (!headers.has('Accept')) {
     headers.set('Accept', 'application/json');
@@ -234,7 +277,7 @@ export async function fetchJsonApi<T>(
 
   let response: Response;
   try {
-    response = await fetch(url, {
+    response = await fetch(requestUrl, {
       credentials: 'include',
       ...options?.init,
       headers,
@@ -243,8 +286,8 @@ export async function fetchJsonApi<T>(
   } catch (err) {
     const diag = timedOut
       ? `Request to ${url} timed out after ${timeoutMs}ms.`
-      : `Network error requesting ${url}: ${err instanceof Error ? err.message : String(err)}`;
-    logDevDiagnostic({ endpoint: url, timedOut, diag });
+      : `Network error requesting ${requestUrl}: ${err instanceof Error ? err.message : String(err)}`;
+    logDevDiagnostic({ endpoint: requestUrl, timedOut, diag });
     throw new ApiResponseError({
       userMessage:
         options?.fallbackErrorMessage ??
@@ -253,7 +296,7 @@ export async function fetchJsonApi<T>(
           : 'Unable to reach the CineScope server. Check your connection and retry.'),
       status: timedOut ? 408 : 0,
       contentType: '',
-      endpoint: url,
+      endpoint: requestUrl,
       isTimeout: timedOut,
       diagnostic: diag,
     });
@@ -263,7 +306,7 @@ export async function fetchJsonApi<T>(
   }
 
   return parseJsonApiResponse<T>(response, {
-    endpoint: url,
+    endpoint: requestUrl,
     fallbackErrorMessage: options?.fallbackErrorMessage,
     allowErrorPayload: options?.allowErrorPayload,
   });

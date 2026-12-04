@@ -12,12 +12,12 @@ The `main` branch tracks the existing GitHub repository. Each completed mileston
 | --- | --- | --- |
 | 1. Launch and onboarding | Splash initialization state, real auth/guest entry, supported-city defaults and persistence, first-launch and returning-user routing | Unit/type checks pass; first-launch, returning-user, and guest transitions are visually checked where browser tooling permits |
 | 2. Mobile UI and navigation | Lazy-load major screens; use dynamic viewport and safe-area sizing for shared header/navigation; improve navigation touch target labels | Code checks pass; visual checks at small Android, standard phone, tablet, and desktop remain pending because the browser automation bridge is unavailable |
-| 3. Discovery flow | Trace live city context through movies, search, details, cinemas, formats, and showtimes; make loading/error/empty states explicit | Read-only API responses are source-backed; no synthetic inventory appears on failures |
-| 4. Data-driven 2D seats | Normalize source-provided seat IDs, coordinates, rows, categories, availability, aisles, and prices; show unavailable-layout state when data is incomplete | Unit coverage plus tests against authorized live seat-map responses |
-| 5. 3D auditorium system | Add distinct visualization templates and connect 2D/3D selection to the same seat IDs and selection state | Geometry and state-sync tests; mobile interaction and performance checks |
-| 6. Interactions and animation | Add selective transitions, loading and selection feedback, reduced-motion behavior, and lifecycle-aware animation | No blocking motion, console failures, or unnecessary continuous rendering |
-| 7. Performance and Android integration | Profile startup, images, API handling, memory, and 3D; evaluate Capacitor; configure safe areas, status bar, back button, lifecycle, and deployed API origin | Packaged app uses a reachable HTTPS backend, never localhost; Android build tooling available |
-| 8. End-to-end and APK delivery | Automate core journeys, test emulator/device behavior, build debug APK, document release signing without private keys | APK installs and primary flows run; remaining provider/device limitations are documented |
+| 3. Discovery flow | Trace live city context through movies, search, details, cinemas, formats, and showtimes; make loading/error/empty states explicit | Initial source audit complete; endpoint walkthrough and visual verification remain pending |
+| 4. Data-driven 2D seats | Normalize source-provided seat IDs, coordinates, rows, categories, availability, aisles, and prices; show unavailable-layout state when data is incomplete | District-backed layout normalization and tests exist; live-response validation remains pending |
+| 5. 3D auditorium system | Add distinct visualization templates and connect 2D/3D selection to the same seat IDs and selection state | Six template definitions and shared 2D/3D seat state exist; visual/device performance checks remain pending |
+| 6. Interactions and animation | Add selective transitions, loading and selection feedback, reduced-motion behavior, and lifecycle-aware animation | Existing motion primitives respect reduced motion in key areas; full lifecycle and console audit remains pending |
+| 7. Performance and Android integration | Profile startup, images, API handling, memory, and 3D; evaluate Capacitor; configure safe areas, status bar, back button, lifecycle, and deployed API origin | Capacitor shell, native status bar/keyboard/back behavior, and HTTPS API-origin guard are configured; deployed origin and on-device profiling remain pending |
+| 8. End-to-end and APK delivery | Automate core journeys, test emulator/device behavior, build debug APK, document release signing without private keys | Android project and signing instructions exist; APK build is blocked by the missing deployed HTTPS API origin, and no emulator image or physical test device is available |
 
 ## Data and integration constraints
 
@@ -28,3 +28,13 @@ The `main` branch tracks the existing GitHub repository. Each completed mileston
 - Google OAuth and production email require owner-provided credentials. A disabled, explained Google option is preferable to a fake sign-in path.
 - If no verified auditorium layout is available, label it unavailable; do not present generic geometry as the exact theatre layout.
 - Android packaging requires a deployed HTTPS backend endpoint and Android build tools. Never embed secrets or signing keys in the app or repository.
+
+## Booking and data-integrity correction
+
+The retired local checkout path simulated Razorpay, generated booking references, and marked seats occupied using locally reconstructed geometry. It has been removed. The booking API now returns an explicit unavailable response until a provider-authorized reservation API is integrated; legacy local holds are discarded on startup. Seat selection and its ticket-style preview are not a reservation or ticket. The bootstrap data mode reports `unavailable` when no live catalog is available, rather than calling empty data a demonstration catalog.
+
+## Current external blockers
+
+- District remains guest read-only in this environment; it does not authorize commercial seat holds or booking.
+- A deployable HTTPS API origin has not been supplied for Android packaging.
+- No Android emulator image or connected test device is available; visual device testing and APK installation are still required.

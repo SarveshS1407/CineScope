@@ -29,6 +29,10 @@ CineScope is a **single-server full-stack TypeScript application**:
 5. **Security & Secrets**:
    - Never hardcode API keys or commit `.env`, `.cinescope-auth.json`, or `.cinescope-data.json`.
    - Keep all third-party credentials server-side via `/api/*` proxy routes.
+6. **Booking & Android API**:
+   - Do not treat a selected seat or preview receipt as a provider reservation or ticket. Booking and seat holds remain disabled until an authorized provider reservation API is connected.
+   - Packaged Android requests use `VITE_API_BASE_URL`, which must be a deployed HTTPS API origin. `bun run android:debug` checks `/api/health` and rejects localhost origins.
+   - Native CORS is limited to Capacitor's local HTTPS origins; never enable broad credentialed CORS.
 
 ## 3. Verification Commands for Codex Tasks
 

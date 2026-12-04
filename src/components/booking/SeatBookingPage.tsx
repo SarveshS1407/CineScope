@@ -1,15 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
-  CreditCard,
   Info,
-  Landmark,
   Minus,
   Plus,
   RefreshCw,
   RotateCcw,
   ShieldAlert,
-  Smartphone,
 } from 'lucide-react';
 import { AnimatedCounter } from '../motion/CinemaMotion';
 import type { Seat3D } from '../../domain/types';
@@ -44,7 +41,7 @@ import {
   type TicketPreviewData,
 } from './CinematicTicketGenerator';
 import { buildSeatSenseRecommendations } from '../../engine/seatSense';
-import { Auditorium3DCanvas, type CameraPreset } from '../auditorium/Auditorium3DCanvas';
+import type { CameraPreset } from '../auditorium/Auditorium3DCanvas';
 import { Auditorium3DErrorBoundary } from '../auditorium/Auditorium3DErrorBoundary';
 import {
   ApertureIcon,
@@ -59,6 +56,12 @@ import {
   TicketCheckIcon,
   TicketStubIcon,
 } from '../icons/CineScopeIcons';
+
+const Auditorium3DCanvas = React.lazy(() =>
+  import('../auditorium/Auditorium3DCanvas').then((module) => ({
+    default: module.Auditorium3DCanvas,
+  })),
+);
 
 export interface SeatBookingShowtimeContext {
   showtimeId: string;
@@ -95,8 +98,7 @@ export const SeatBookingPage: React.FC<SeatBookingPageProps> = ({
   onBackToShowtimes,
 }) => {
   const [viewMode, setViewMode] = useState<'2d' | '3d'>(initialViewMode);
-  const [step, setStep] = useState<'seats' | 'ticket_preview' | 'payment'>('seats');
-  const [preferredPayMethod, setPreferredPayMethod] = useState<'upi' | 'card' | 'netbanking'>('upi');
+  const [step, setStep] = useState<'seats' | 'ticket_preview' | 'booking_status'>('seats');
 
   const initialMatchesContext = Boolean(
     initialSeatMap &&
@@ -486,8 +488,8 @@ export const SeatBookingPage: React.FC<SeatBookingPageProps> = ({
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }
           }}
-          onContinueToPayment={() => {
-            setStep('payment');
+          onCheckBookingAvailability={() => {
+            setStep('booking_status');
             if (typeof window !== 'undefined') {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }
@@ -498,356 +500,55 @@ export const SeatBookingPage: React.FC<SeatBookingPageProps> = ({
   }
 
   // ---------------------------------------------------------------------------
-  // Step 3: Payment & Authorisation Transition (Honest Checkout — No Fake Ref)
+  // Booking availability status (no reservation is created in this preview flow)
   // ---------------------------------------------------------------------------
-  if (step === 'payment') {
-    const paymentMethods = [
-      {
-        id: 'upi' as const,
-        label: 'UPI / Instant Pay',
-        subtitle: 'GPay, PhonePe, Paytm, BHIM',
-        icon: Smartphone,
-      },
-      {
-        id: 'card' as const,
-        label: 'Credit / Debit Card',
-        subtitle: 'Visa, Mastercard, RuPay',
-        icon: CreditCard,
-      },
-      {
-        id: 'netbanking' as const,
-        label: 'Net Banking & Wallets',
-        subtitle: 'All major Indian banks',
-        icon: Landmark,
-      },
-    ];
-
-    const previewReceiptBars = [
-      2, 1, 3, 1, 2, 1, 1, 3, 2, 1, 2, 3, 1, 1, 2, 1, 3, 1, 2, 2, 1, 3, 1, 2, 1, 1, 2, 3, 1, 2,
-      1, 3, 2, 1, 2, 1, 3, 1,
-    ];
-
+  if (step === 'booking_status') {
     return (
-      <div
-        className="max-w-5xl mx-auto space-y-6 pb-16 cinema-page-enter"
-        data-testid="booking-summary-view"
-        data-trail-zone="disabled"
+      <section
+        className="mx-auto max-w-xl rounded-2xl border border-amber-500/30 bg-white p-5 text-[#1A1C22] shadow-sm dark:bg-[#242831] dark:text-[#F3EEE5] sm:p-7"
+        data-testid="booking-unavailable-status"
+        aria-labelledby="booking-unavailable-title"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setStep('ticket_preview')}
-              data-testid="payment-back-ticket-btn"
-              className="cinema-btn min-h-[40px] px-3.5 rounded-xl bg-white dark:bg-[#1E222B] border border-[#E2DFD7] dark:border-white/[0.1] text-xs font-semibold text-[#1A1C22] dark:text-[#F3EEE5] inline-flex items-center gap-1.5 hover:border-[#FF6B61]/60"
-            >
-              <FilmBackArrowIcon className="w-3.5 h-3.5" />
-              Ticket Preview
-            </button>
-            <button
-              type="button"
-              onClick={() => setStep('seats')}
-              data-testid="payment-edit-seats-btn"
-              className="cinema-btn min-h-[40px] px-3.5 rounded-xl bg-[#F6F4EF] dark:bg-[#181B22] border border-[#E2DFD7] dark:border-white/[0.1] text-xs font-medium text-[#4D515E] dark:text-[#B1B4BC] hover:text-[#1A1C22] dark:hover:text-[#F3EEE5]"
-            >
-              Edit Seats
-            </button>
-          </div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold text-[#D9B779]">
-            <TicketStubIcon className="w-4 h-4" />
-            <span>Box-Office Checkout &amp; Billing Slip</span>
-          </span>
+        <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300">
+          <ShieldAlert className="h-6 w-6" aria-hidden="true" />
         </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_370px] gap-6 items-start">
-          {/* LEFT COLUMN: Checkout Method Selection & Transparent Authorisation Status */}
-          <div className="space-y-5">
-            <section className="rounded-2xl bg-white dark:bg-[#1E222B] border border-[#E2DFD7] dark:border-white/[0.09] p-5 sm:p-6 space-y-4 shadow-sm">
-              <div className="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-[#E2DFD7] dark:border-white/[0.08]">
-                <div className="space-y-1">
-                  <div className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#727786] dark:text-[#8E95A5]">
-                    SCREENING RESERVATION SUMMARY
-                  </div>
-                  <h1 className="font-display text-2xl font-bold text-[#1A1C22] dark:text-[#F3EEE5]">
-                    {effectiveMovieTitle}
-                  </h1>
-                  <p className="text-sm font-medium text-[#4D515E] dark:text-[#B1B4BC]">
-                    {effectiveCinemaName} · {effectiveScreenName}
-                  </p>
-                </div>
-                {isImaxScreening && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-[#D9B779] text-[10px] font-mono font-bold text-[#15171C]">
-                    <ImaxFrameIcon className="w-3.5 h-3.5" />
-                    {effectiveFormat}
-                  </span>
-                )}
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-                <div className="rounded-xl p-3 bg-[#F6F4EF] dark:bg-[#151820] border border-[#E2DFD7] dark:border-white/[0.08]">
-                  <div className="font-mono text-[10px] uppercase text-[#727786] dark:text-[#8E95A5]">
-                    Date
-                  </div>
-                  <div className="font-mono font-semibold text-[#1A1C22] dark:text-[#F3EEE5] mt-0.5">
-                    {context.date}
-                  </div>
-                </div>
-                <div className="rounded-xl p-3 bg-[#F6F4EF] dark:bg-[#151820] border border-[#E2DFD7] dark:border-white/[0.08]">
-                  <div className="font-mono text-[10px] uppercase text-[#727786] dark:text-[#8E95A5]">
-                    Showtime
-                  </div>
-                  <div className="font-mono font-semibold text-[#FF6B61] dark:text-[#D9B779] mt-0.5">
-                    {context.startTime12}
-                  </div>
-                </div>
-                <div className="col-span-2 sm:col-span-1 rounded-xl p-3 bg-[#F6F4EF] dark:bg-[#151820] border border-[#E2DFD7] dark:border-white/[0.08]">
-                  <div className="font-mono text-[10px] uppercase text-[#727786] dark:text-[#8E95A5]">
-                    Format
-                  </div>
-                  <div className="font-semibold text-[#1A1C22] dark:text-[#F3EEE5] mt-0.5">
-                    {effectiveLanguage} · {effectiveFormat}
-                  </div>
-                </div>
-              </div>
-            </section>
-
-            <section
-              aria-label="Preferred checkout method"
-              className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#1E222B] border border-[#E2DFD7] dark:border-white/[0.09] space-y-3.5 shadow-sm"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="text-xs font-mono uppercase tracking-[0.18em] text-[#4D515E] dark:text-[#B1B4BC] font-semibold">
-                  Preferred Checkout Method
-                </h2>
-                <span className="text-[11px] text-[#737887] dark:text-[#8E95A5]">
-                  Pre-selected for partner handoff
-                </span>
-              </div>
-              <div
-                className="grid grid-cols-1 sm:grid-cols-3 gap-2.5"
-                role="radiogroup"
-                aria-label="Payment method"
-              >
-                {paymentMethods.map((method, idx) => {
-                  const Icon = method.icon;
-                  const active = preferredPayMethod === method.id;
-                  return (
-                    <button
-                      key={method.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={active}
-                      onClick={() => setPreferredPayMethod(method.id)}
-                      style={{ ['--stagger-delay' as string]: `${idx * 45}ms` }}
-                      className={`cinema-btn cinema-stagger-item text-left p-3.5 rounded-xl border transition-all flex items-start justify-between gap-2 ${
-                        active
-                          ? 'bg-[#FF6B61]/10 dark:bg-[#FF6B61]/14 border-[#FF6B61] shadow-xs'
-                          : 'bg-[#F6F4EF] dark:bg-[#151820] border-[#E2DFD7] dark:border-white/[0.08] hover:border-[#D9B779]/60'
-                      }`}
-                    >
-                      <div className="space-y-1 min-w-0">
-                        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1A1C22] dark:text-[#F3EEE5]">
-                          <Icon
-                            className={`w-3.5 h-3.5 shrink-0 ${
-                              active ? 'text-[#FF6B61]' : 'text-[#D9B779]'
-                            }`}
-                            aria-hidden="true"
-                          />
-                          <span className="truncate">{method.label}</span>
-                        </div>
-                        <p className="text-[10.5px] text-[#5E6272] dark:text-[#8E95A5] leading-snug">
-                          {method.subtitle}
-                        </p>
-                      </div>
-                      {active && (
-                        <CheckCircle2
-                          className="w-4 h-4 text-[#FF6B61] shrink-0 cinema-heart-pop"
-                          aria-hidden="true"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-
-            <section
-              data-testid="booking-checkout-notice"
-              className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#1E222B] border border-[#E5B36B]/45 space-y-4 shadow-sm"
-            >
-              <div className="flex items-start gap-3">
-                <ShieldAlert className="w-5 h-5 text-[#E5B36B] shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="space-y-1.5">
-                  <h2 className="text-sm font-semibold text-[#1A1C22] dark:text-[#F3EEE5]">
-                    Online Reservation &amp; Payment Authorisation Pending
-                  </h2>
-                  <p className="text-xs text-[#4D515E] dark:text-[#B1B4BC] leading-relaxed">
-                    Seat availability and live ticket prices have been verified for this screening.
-                    Seat holds and ticket payment require authorised commercial ticketing access —
-                    no seats have been held, no payment has been charged, and no booking reference
-                    has been issued.
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <button
-                  type="button"
-                  onClick={() => setStep('seats')}
-                  className="cinema-btn cinema-cta-sweep min-h-[42px] px-4 rounded-xl text-xs font-bold transition-all hover:brightness-95"
-                  style={{
-                    backgroundColor: 'var(--cs-session-accent, #FF6B61)',
-                    color: 'var(--cs-session-accent-ink, #15171C)',
-                  }}
-                >
-                  Return to Seat Map
-                </button>
-                <button
-                  type="button"
-                  onClick={onBackToShowtimes}
-                  className="cinema-btn min-h-[42px] px-4 rounded-xl bg-[#F6F4EF] dark:bg-[#151820] border border-[#E2DFD7] dark:border-white/[0.1] text-xs font-semibold text-[#1A1C22] dark:text-[#F3EEE5]"
-                >
-                  Choose Another Showtime
-                </button>
-              </div>
-            </section>
-          </div>
-
-          {/* RIGHT COLUMN: Realistic Physical Printed Thermal Billing Slip */}
-          <aside aria-label="Printed thermal billing slip" className="flex flex-col items-center">
-            {/* Compact Matte-Steel Counter Slot Cap */}
-            <div className="thermal-machine-chassis relative z-20 w-full rounded-t-2xl rounded-b-xl border border-white/[0.12] px-4 pt-3 pb-3.5">
-              <div className="flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.18em] text-[#B8BECB] mb-2">
-                <span>COUNTER BILLING SLIP</span>
-                <span className="text-[#E5B36B]">UNPAID PREVIEW</span>
-              </div>
-              <div className="thermal-dispenser-mouth h-3 rounded-lg border border-white/[0.08] overflow-hidden">
-                <div aria-hidden="true" className="thermal-tear-bar" />
-              </div>
-            </div>
-
-            {/* Warm-Ivory Physical Receipt Stock Paper Emerging Directly From Slot */}
-            <div className="relative z-10 w-[92%] -mt-1.5">
-              <div className="thermal-paper-slip border-x border-[#DED6C5] font-mono text-[11px] text-[#181A20]">
-                <div
-                  aria-hidden="true"
-                  className="h-3.5 w-full bg-gradient-to-b from-black/26 via-black/6 to-transparent"
-                />
-                <div className="px-5 pt-1 pb-4 space-y-3.5">
-                  {/* Receipt Header */}
-                  <div className="text-center pb-2.5 border-b border-dashed border-[#B7AEA0]">
-                    <div className="text-xs font-extrabold tracking-[0.24em]">
-                      CINESCOPE BOX OFFICE
-                    </div>
-                    <div className="text-[10px] font-bold uppercase text-[#303440] mt-0.5 truncate">
-                      {effectiveCinemaName}
-                    </div>
-                    <div className="text-[9.5px] text-[#606573]">
-                      {effectiveScreenName} · {context.date} · {context.startTime12}
-                    </div>
-                  </div>
-
-                  {/* Movie & Seat Stamp */}
-                  <div className="space-y-1.5 pb-2.5 border-b border-dashed border-[#B7AEA0]">
-                    <div className="font-sans text-sm font-extrabold text-[#14161B] leading-snug">
-                      {effectiveMovieTitle}
-                    </div>
-                    <div className="flex items-center justify-between text-[10px] text-[#565A68]">
-                      <span>{effectiveLanguage} · {effectiveFormat}</span>
-                      <span className="font-bold text-[#181A20]">
-                        {selectedSeatNodes.length}{' '}
-                        {selectedSeatNodes.length === 1 ? 'SEAT' : 'SEATS'}
-                      </span>
-                    </div>
-                    <div className="pt-1 flex flex-wrap gap-1">
-                      {selectedSeatNodes.map((seat) => (
-                        <span
-                          key={seat.id}
-                          className="px-2 py-0.5 rounded bg-[#181A20] text-[#FAF6EC] text-[10px] font-bold"
-                        >
-                          {seat.label}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Itemized Fare Rows */}
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between text-[9.5px] uppercase tracking-wider text-[#6A6E7A]">
-                      <span>DESCRIPTION</span>
-                      <span>INR</span>
-                    </div>
-                    {selectedCategoryGroups.map((grp) => (
-                      <div
-                        key={`${grp.areaName}-${grp.unitPrice}`}
-                        className="flex items-start justify-between gap-2"
-                      >
-                        <div className="min-w-0">
-                          <div className="font-bold uppercase truncate">
-                            {grp.labels.length}× {grp.areaName}
-                          </div>
-                          <div className="text-[9.5px] text-[#5C606D]">
-                            {formatINR(grp.unitPrice)} ea · {grp.labels.join(', ')}
-                          </div>
-                        </div>
-                        <span className="font-bold tabular-nums shrink-0">
-                          {formatINR(grp.subtotal)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Subtotal + Fees + Method */}
-                  <div className="pt-2.5 border-t border-dashed border-[#B7AEA0] space-y-1 text-[10px]">
-                    <div className="flex items-center justify-between text-[#525663]">
-                      <span>TICKET PRICE</span>
-                      <span className="font-bold text-[#181A20] tabular-nums">
-                        {formatINR(ticketSubtotal)}
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between text-[#6A6E7A]">
-                      <span>FEES &amp; GST</span>
-                      <span>AT PARTNER CHECKOUT</span>
-                    </div>
-                    <div className="flex items-center justify-between text-[#6A6E7A]">
-                      <span>METHOD SELECTED</span>
-                      <span className="font-bold uppercase text-[#181A20]">
-                        {preferredPayMethod}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Double-Ruled Total Due */}
-                  <div className="py-2 border-y-2 border-double border-[#262932] flex items-baseline justify-between">
-                    <span className="text-[11px] font-extrabold tracking-wider">
-                      TICKET SUBTOTAL
-                    </span>
-                    <span className="text-base font-extrabold tabular-nums">
-                      {formatINR(ticketSubtotal)}
-                    </span>
-                  </div>
-
-                  {/* Unpaid Stamp & Decorative Preview Barcode */}
-                  <div className="pt-1 flex flex-col items-center gap-2 text-center">
-                    <span className="inline-block border border-[#B4463C]/80 rounded px-2.5 py-0.5 text-[9px] font-extrabold tracking-[0.16em] text-[#A83228]">
-                      PENDING AUTHORISATION · NOT CHARGED
-                    </span>
-                    <div
-                      aria-hidden="true"
-                      className="flex items-stretch justify-center h-7 gap-[1.5px] opacity-75"
-                    >
-                      {previewReceiptBars.map((w, i) => (
-                        <span key={i} className="bg-[#181A20]" style={{ width: `${w}px` }} />
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div aria-hidden="true" className="thermal-serrated-bottom" />
-            </div>
-          </aside>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-300">
+          Seat selection preview
+        </p>
+        <h1 id="booking-unavailable-title" className="mt-2 text-xl font-bold">
+          Booking is unavailable
+        </h1>
+        <p className="mt-3 text-sm leading-6 text-[#555A66] dark:text-[#C0C4CD]">
+          This provider currently allows CineScope to inspect live listings and seat availability only.
+          It has not authorized seat holds or reservations, so no seats have been held and no booking was placed.
+          This screen is not a ticket or confirmation.
+        </p>
+        <div className="mt-5 rounded-xl border border-[#E6E3DC] bg-[#F8F7F4] p-4 text-sm dark:border-[#333946] dark:bg-[#1C1F25]">
+          <p className="font-semibold">Selected seats</p>
+          <p className="mt-1 text-[#555A66] dark:text-[#C0C4CD]">
+            {selectedSeatNodes.map((seat) => seat.label).join(', ') || 'None'}
+          </p>
+          <p className="mt-3 text-xs text-[#737887] dark:text-[#A4A9B3]">
+            Availability and prices can change. Recheck with the cinema's authorized booking service before travelling.
+          </p>
         </div>
-      </div>
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
+          <button
+            type="button"
+            onClick={() => setStep('seats')}
+            className="min-h-11 flex-1 rounded-xl border border-[#D8D5CE] px-4 text-sm font-semibold dark:border-[#454B57]"
+          >
+            Back to seat selection
+          </button>
+          <button
+            type="button"
+            onClick={onBackToShowtimes}
+            className="min-h-11 flex-1 rounded-xl bg-[#1A1C22] px-4 text-sm font-semibold text-white dark:bg-[#E5B36B] dark:text-[#17191E]"
+          >
+            Back to showtimes
+          </button>
+        </div>
+      </section>
     );
   }
 
@@ -1230,38 +931,50 @@ export const SeatBookingPage: React.FC<SeatBookingPageProps> = ({
                     resetKey={`${layout.auditoriumId}-${context.showtimeId}`}
                     onSwitchTo2D={() => handleSetViewMode('2d')}
                   >
-                    <Auditorium3DCanvas
-                      spec={layout.auditoriumSpec3D}
-                      movieTitle={effectiveMovieTitle}
-                      movieTagline={`${effectiveCinemaName} · ${effectiveScreenName}`}
-                      moviePosterUrl={context.moviePosterUrl ?? null}
-                      screeningMeta={{
-                        cinemaName: effectiveCinemaName,
-                        screenName: effectiveScreenName,
-                        format: effectiveFormat,
-                        language: context.language,
-                        showtime: context.startTime12,
-                        date: context.date,
-                      }}
-                      designTemplate={activeDesignTemplate}
-                      calibrationMode={false}
-                      activeVisualAsset={activeVisualAsset}
-                      lightingPreset={lightingPreset}
-                      isImaxPresentation={isImaxScreening}
-                      seats={layout.seats3D}
-                      selectedSeatIds={selectedSeatIds}
-                      recommendedSeatIds={[]}
-                      categorySections={layout.categorySections3D}
-                      highlightedCategory={null}
-                      showCategoryLabels={false}
-                      cameraPreset={cameraPreset}
-                      previewSeatId={activePreviewSeatId}
-                      cameraResetNonce={cameraResetNonce}
-                      onSeatToggle={handleToggleSeat3D}
-                      onSeatHover={setHoveredSeat3D}
-                      onCameraReset={() => setCameraPreset('overview')}
-                      onSwitchTo2D={() => handleSetViewMode('2d')}
-                    />
+                    <React.Suspense
+                      fallback={(
+                        <div
+                          className="flex h-full items-center justify-center px-5 text-center text-sm text-[#D9B779]"
+                          role="status"
+                          aria-live="polite"
+                        >
+                          Preparing the 3D auditorium preview…
+                        </div>
+                      )}
+                    >
+                      <Auditorium3DCanvas
+                        spec={layout.auditoriumSpec3D}
+                        movieTitle={effectiveMovieTitle}
+                        movieTagline={`${effectiveCinemaName} · ${effectiveScreenName}`}
+                        moviePosterUrl={context.moviePosterUrl ?? null}
+                        screeningMeta={{
+                          cinemaName: effectiveCinemaName,
+                          screenName: effectiveScreenName,
+                          format: effectiveFormat,
+                          language: context.language,
+                          showtime: context.startTime12,
+                          date: context.date,
+                        }}
+                        designTemplate={activeDesignTemplate}
+                        calibrationMode={false}
+                        activeVisualAsset={activeVisualAsset}
+                        lightingPreset={lightingPreset}
+                        isImaxPresentation={isImaxScreening}
+                        seats={layout.seats3D}
+                        selectedSeatIds={selectedSeatIds}
+                        recommendedSeatIds={[]}
+                        categorySections={layout.categorySections3D}
+                        highlightedCategory={null}
+                        showCategoryLabels={false}
+                        cameraPreset={cameraPreset}
+                        previewSeatId={activePreviewSeatId}
+                        cameraResetNonce={cameraResetNonce}
+                        onSeatToggle={handleToggleSeat3D}
+                        onSeatHover={setHoveredSeat3D}
+                        onCameraReset={() => setCameraPreset('overview')}
+                        onSwitchTo2D={() => handleSetViewMode('2d')}
+                      />
+                    </React.Suspense>
                   </Auditorium3DErrorBoundary>
 
                   {/* Top-Left Live Seat Hover Readout */}

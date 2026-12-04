@@ -1,13 +1,13 @@
 # CineScope
 
-**CineScope** is a full-stack movie discovery, cinema exploration, and interactive 2D/3D seat-booking platform built with React 19, TypeScript, Vite, Tailwind CSS v4, Three.js, Motion, and Express.
+**CineScope** is a full-stack movie discovery and cinema exploration application with interactive 2D/3D seat previews. It uses React 19, TypeScript, Vite, Tailwind CSS v4, Three.js, Motion, Express, and Capacitor for Android packaging.
 
 ## Features
 
 - **Cinematic Entry & Onboarding**: Animated splash showcase, email/password authentication, guest browsing with guest-to-account conversion, email verification, password reset, and clean city selection across major Indian metros.
-- **Live Theatrical Discovery**: Real-time movie listings, cinema schedules, showtimes, formats (IMAX, Dolby Atmos, 4DX, 3D, Standard 2D), and seat availability powered by authorized District listings.
+- **Live Theatrical Discovery**: District guest discovery is read-only; commercial live listings and booking inventory require provider authorization and credentials.
 - **Explore by Cinema Industry (Original vs. Dubbed)**: Strict separation of verified original-language productions (`ORIGINAL` indicator) and officially dubbed theatrical releases (`DUBBED` poster badge + original language metadata) across Kollywood, Bollywood, Hollywood, Tollywood, Mollywood, Telugu & Malayalam, and Kannada.
-- **Interactive 2D & 3D Auditorium Seat Views**: Synchronized 2D seat-map picker and interactive Three.js 3D auditorium perspective preview showing real-time sightlines to the cinema screen.
+- **Interactive 2D & 3D Auditorium Seat Views**: Synchronized 2D seat-map picker and interactive Three.js 3D auditorium preview when a provider supplies a seat map.
 - **Discovery Tools**: MoodMatch discovery, Movie DNA comparison, IMAX Spotlight, Squad group voting rooms, and personal Cinema Passport / Watchlist / Bookings views.
 - **Redesigned Brand System**: Deep obsidian (`#0B0C10`), rich theatrical burgundy (`#7C1D2E` / `#9E2A3B`), and champagne gold (`#D9B779`) emblem combining a stylized `C`, 35mm film-strip perforations, and an integrated play triangle, with horizontal, symbol-only, app-icon/favicon, and monochrome SVG variants in `public/brand/`.
 
@@ -15,6 +15,7 @@
 
 - **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), Motion (`motion/react`), Three.js, Lucide Icons
 - **Backend**: Express 4 (`server.ts`, run via `tsx`), `@modelcontextprotocol/sdk` (District MCP client), `@google/genai` (optional AI seat advisor), Zod
+- **Android**: Capacitor 8 shell with native status bar, keyboard-resize, and hardware-back support
 - **Testing**: Node built-in test runner (`node:test`) executed via `tsx --test`
 
 ## Local Setup
@@ -61,4 +62,16 @@
 - [`DATA_SOURCES.md`](./DATA_SOURCES.md) — District live listings, TMDB supplementary metadata, and strict anti-fabrication rules
 - [`GITHUB_WORKFLOW.md`](./GITHUB_WORKFLOW.md) — Recommended branching, commit, PR, and Codex collaboration workflow
 - [`docs/MOBILE_EXPERIENCE_PLAN.md`](./docs/MOBILE_EXPERIENCE_PLAN.md) — Audited mobile and Android development milestones, gates, and data constraints
+- [`docs/ANDROID.md`](./docs/ANDROID.md) — Capacitor debug build, device installation, and release-signing instructions
 - [`CHANGELOG.md`](./CHANGELOG.md) — Summary of recent UI rework, brand redesign, and feature history
+
+## Android debug build
+
+Install Android Studio and the Android SDK (API 26 or newer), then configure `VITE_API_BASE_URL` in the build environment to the deployed, public HTTPS origin that serves the CineScope API. The Android build script checks that `/api/health` responds as CineScope and refuses localhost or non-HTTPS origins. It never embeds server credentials.
+
+```bash
+bun install --frozen-lockfile
+bun run android:debug
+```
+
+The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. A deployable, authorized cinema feed is needed to verify live movie/showtime/seat journeys. Seat selection in this app is a preview unless the booking provider confirms a reservation; no payment flow is included.
