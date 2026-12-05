@@ -122,7 +122,7 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
   };
 
   const mobileStripEntries = Array.from({ length: 3 }, (_, idx) => ({
-    tile: validTiles[idx],
+    tile: validTiles.length ? validTiles[idx % validTiles.length] : undefined,
     fallback: SIGNIN_CLASSIC_ARTWORK[idx],
   }));
 
@@ -210,7 +210,7 @@ export const CinematicSignInEntry: React.FC<CinematicSignInEntryProps> = ({
                   <>
                     <img
                       src={frame.useBackdrop ? tile.backdropUrl : tile.posterUrl}
-                      alt={`${tile.title} (${tile.year})`}
+                      alt={tile.year ? `${tile.title} (${tile.year})` : tile.title}
                       referrerPolicy="no-referrer"
                       onError={() => setFailedImages((prev) => ({ ...prev, [tile.id]: true }))}
                       className="h-full w-full object-cover"

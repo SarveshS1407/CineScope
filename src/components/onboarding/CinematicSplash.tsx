@@ -246,7 +246,7 @@ export const CinematicSplash: React.FC<CinematicSplashProps> = ({
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
         {SPLASH_SLOTS.map((slot, idx) => {
-          const tile = validTiles[idx];
+          const tile = validTiles.length ? validTiles[idx % validTiles.length] : undefined;
           const fallback = SPLASH_CLASSIC_ARTWORK[idx % SPLASH_CLASSIC_ARTWORK.length];
           return (
             <motion.div
@@ -275,7 +275,7 @@ export const CinematicSplash: React.FC<CinematicSplashProps> = ({
                 <>
                   <img
                     src={slot.useBackdrop ? tile.backdropUrl : tile.posterUrl}
-                    alt={`${tile.title} (${tile.year})`}
+                    alt={tile.year ? `${tile.title} (${tile.year})` : tile.title}
                     referrerPolicy="no-referrer"
                     onError={() => setFailedImages((prev) => ({ ...prev, [tile.id]: true }))}
                     className="h-full w-full object-cover"

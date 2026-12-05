@@ -139,14 +139,14 @@ export function validateDistinctCollageSets(
   signin: readonly IconicFilmTile[],
 ): {
   distinct: boolean;
-  overlappingIds: number[];
+  overlappingIds: string[];
   splashIndustries: string[];
   signinIndustries: string[];
 } {
-  const splashIds = new Set(splash.map((t) => t.tmdbId));
+  const splashIds = new Set(splash.map((t) => t.id));
   const overlappingIds = signin
-    .filter((t) => splashIds.has(t.tmdbId))
-    .map((t) => t.tmdbId);
+    .filter((t) => splashIds.has(t.id))
+    .map((t) => t.id);
 
   const splashIndustries = Array.from(new Set(splash.map((t) => t.industry))).sort();
   const signinIndustries = Array.from(new Set(signin.map((t) => t.industry))).sort();

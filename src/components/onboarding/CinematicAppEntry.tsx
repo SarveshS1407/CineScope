@@ -30,6 +30,29 @@ interface CinematicAppEntryProps {
 
 const COLLAGE_SESSION_CACHE_KEY = 'cinescope_cinema_collage_cache_v1';
 
+function preloadCollageArtwork(payload: CinemaCollagePayload): Promise<void> {
+  const urls = Array.from(new Set(
+    [...payload.splash, ...payload.signin]
+      .flatMap((tile) => [tile.posterUrl, tile.backdropUrl])
+      .filter((url) => url.startsWith('https://')),
+  ));
+  if (!urls.length) return Promise.resolve();
+
+  const loaded = Promise.all(urls.map((url) => new Promise<void>((resolve) => {
+    const image = new Image();
+    image.onload = () => resolve();
+    image.onerror = () => resolve();
+    image.src = url;
+  }))).then(() => undefined);
+
+  // Wait only for genuine artwork requests, and let onboarding continue after
+  // this bound even if the provider image host is slow or unavailable.
+  return Promise.race([
+    loaded,
+    new Promise<void>((resolve) => window.setTimeout(resolve, 1_500)),
+  ]);
+}
+
 function readCachedCollage(): CinemaCollagePayload | null {
   try {
     const raw = sessionStorage.getItem(COLLAGE_SESSION_CACHE_KEY);
@@ -64,7 +87,7 @@ export const CinematicAppEntry: React.FC<CinematicAppEntryProps> = ({
     let active = true;
     let collageUrl: string;
     try {
-      collageUrl = resolveApiUrl('/api/onboarding/cinema-collage');
+      collageUrl = resolveApiUrl(`/api/onboarding/cinema-collage?city=${encodeURIComponent(initialCity)}`);
     } catch {
       // A packaged offline build can still use the local splash treatment and
       // continue onboarding; missing backend configuration must not crash React.
@@ -76,7 +99,7 @@ export const CinematicAppEntry: React.FC<CinematicAppEntryProps> = ({
 
     fetch(collageUrl)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: CinemaCollagePayload | null) => {
+      .then(async (data: CinemaCollagePayload | null) => {
         if (!active || !data) return;
         if (Array.isArray(data.splash)) setSplashTiles(data.splash);
         if (Array.isArray(data.signin)) setSigninTiles(data.signin);
@@ -85,6 +108,7 @@ export const CinematicAppEntry: React.FC<CinematicAppEntryProps> = ({
         } catch {
           // ignore storage quota errors
         }
+        await preloadCollageArtwork(data);
       })
       .catch(() => {
         // Non-blocking fallback

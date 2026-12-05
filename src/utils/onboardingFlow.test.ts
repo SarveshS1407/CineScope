@@ -187,7 +187,7 @@ test('validateDistinctCollageSets confirms zero overlap and 3-industry coverage'
 
   const overlapResult = validateDistinctCollageSets(splash, [...signin, mk(238, 'hollywood')]);
   assert.equal(overlapResult.distinct, false);
-  assert.deepEqual(overlapResult.overlappingIds, [238]);
+  assert.deepEqual(overlapResult.overlappingIds, ['hollywood-238']);
 });
 
 test('cityLandmarks covers every supported city with verified Wikimedia Commons attribution', () => {

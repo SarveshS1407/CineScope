@@ -32,7 +32,7 @@ import { lookupNearbyPlacesForCinema } from './src/server/nearbyPlaces';
 import { isAllowedPosterProxyUrl } from './src/engine/auditoriumDesignTemplates';
 import { AuthStore } from './src/server/auth/authStore';
 import { createAuthRouter, extractSessionToken } from './src/server/auth/authRouter';
-import { loadCinemaCollageSets } from './src/server/cinemaCollage';
+import { buildDistrictCollageSets, loadCinemaCollageSets } from './src/server/cinemaCollage';
 
 const ingestionService = new CinemaDataIngestionService();
 const districtMcpService = new DistrictMcpService();
@@ -193,9 +193,14 @@ async function startServer() {
     res.json({ ok: true, service: 'cinescope-api' });
   });
 
-  app.get('/api/onboarding/cinema-collage', async (_req, res) => {
+  app.get('/api/onboarding/cinema-collage', async (req, res) => {
     try {
-      const payload = await loadCinemaCollageSets();
+      const tmdbPayload = await loadCinemaCollageSets();
+      if (tmdbPayload.source === 'tmdb') return res.json(tmdbPayload);
+
+      const city = String(req.query.city ?? 'Chennai').trim().slice(0, 80) || 'Chennai';
+      const discovery = await districtMcpService.discoverMoviesInCity({ city });
+      const payload = buildDistrictCollageSets(discovery.movies, discovery.retrievedAt);
       return res.json(payload);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Unable to load cinema collage.';

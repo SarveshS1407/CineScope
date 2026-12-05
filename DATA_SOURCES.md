@@ -14,9 +14,13 @@ CineScope enforces a **strict anti-fabrication architecture**: every film playin
   - Currently playing theatrical films (`DistrictMovie`)
   - Live available screening languages per film (`languages`, `formats`, `showtimes`)
   - Cinema venues, screens, showtime slots, pricing tiers, and seat availability
+  - Live listing poster artwork used by web onboarding only when the current feed supplies a secure poster URL
 - **Endpoints exposed to the frontend**:
   - `/api/district/movies`, `/api/district/cinemas`, `/api/district/showtimes`, `/api/district/seats`
 - **Policy**: Never fabricate showtimes, cinema venues, or dubbed screening availability when District does not list a title in that language.
+- **Artwork fallback**: Without TMDB credentials, web onboarding can use only HTTPS poster artwork attached to live District titles. Missing artwork remains a typographic fallback; it is never represented as a real movie poster. Android without a public CineScope API origin cannot retrieve the server collage response and therefore stays on that fallback.
+- **Current access scope**: This checkout currently reaches guest personal-use discovery, showtime, and seat-map responses. The server reports this connection as read-only; it does not authorize seat holds, paid reservations, or booking confirmation. A successful live listing response is not a confirmed booking.
+- The separate local bootstrap/ingestion catalog is empty until an authorized commercial partner feed is configured; this does not prevent the guest discovery endpoint from returning current titles.
 
 ## 2. Supplementary Film Metadata — TMDB
 
@@ -24,7 +28,7 @@ CineScope enforces a **strict anti-fabrication architecture**: every film playin
   - `src/server/tmdbEnrichment.ts`
   - `src/server/cinemaCollage.ts`
   - `src/services/tmdbEnrichmentClient.ts`
-- **Role**: Strictly supplementary metadata enrichment for real titles already returned by District (or classic cinema collage posters on the splash screen):
+- **Role**: Strictly supplementary metadata enrichment for real titles already returned by District, and the preferred source for the curated all-time poster collage when credentials are configured:
   - Verified `original_language` (ISO 639-1 code normalized to canonical language name, e.g., `ta → Tamil`, `hi → Hindi`, `te → Telugu`, `en → English`, `ml → Malayalam`, `kn → Kannada`)
   - Cast, crew, official trailers, runtime, synopsis, and high-resolution poster/backdrop fallbacks
 - **Strict Binding**:

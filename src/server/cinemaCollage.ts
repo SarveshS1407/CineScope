@@ -11,13 +11,13 @@
  * unrelated movies.
  */
 
-export type CollageIndustry = 'hollywood' | 'bollywood' | 'kollywood';
+export type CollageIndustry = 'hollywood' | 'bollywood' | 'kollywood' | 'other';
 
 export interface IconicFilmTile {
   id: string;
-  tmdbId: number;
+  tmdbId?: number;
   title: string;
-  year: number;
+  year?: number;
   industry: CollageIndustry;
   posterUrl: string;
   backdropUrl: string;
@@ -26,7 +26,7 @@ export interface IconicFilmTile {
 export interface CinemaCollagePayload {
   splash: IconicFilmTile[];
   signin: IconicFilmTile[];
-  source: 'tmdb' | 'unavailable';
+  source: 'tmdb' | 'district_mcp' | 'unavailable';
   retrievedAt: string;
 }
 
@@ -212,14 +212,62 @@ function interleaveByIndustry(items: IconicFilmTile[]): IconicFilmTile[] {
   const hollywood = items.filter((i) => i.industry === 'hollywood');
   const bollywood = items.filter((i) => i.industry === 'bollywood');
   const kollywood = items.filter((i) => i.industry === 'kollywood');
+  const other = items.filter((i) => i.industry === 'other');
   const out: IconicFilmTile[] = [];
   const max = Math.max(hollywood.length, bollywood.length, kollywood.length);
   for (let i = 0; i < max; i += 1) {
     if (hollywood[i]) out.push(hollywood[i]);
     if (bollywood[i]) out.push(bollywood[i]);
     if (kollywood[i]) out.push(kollywood[i]);
+    if (other[i]) out.push(other[i]);
   }
   return out;
+}
+
+type DistrictPosterMovie = {
+  districtMovieId: string;
+  title: string;
+  posterUrl: string | null;
+  originalLanguage?: string | null;
+  releaseDate: string | null;
+};
+
+function resolveCollageIndustry(language: string | null | undefined): CollageIndustry {
+  const normalized = (language ?? '').trim().toLowerCase();
+  if (['en', 'english'].includes(normalized)) return 'hollywood';
+  if (['hi', 'hindi'].includes(normalized)) return 'bollywood';
+  if (['ta', 'tamil'].includes(normalized)) return 'kollywood';
+  return 'other';
+}
+
+/** Uses only genuine poster artwork supplied for live District-listed titles. */
+export function buildDistrictCollageSets(
+  movies: readonly DistrictPosterMovie[],
+  retrievedAt = new Date().toISOString(),
+): CinemaCollagePayload {
+  const seen = new Set<string>();
+  const tiles = movies.flatMap((movie) => {
+    if (!movie.posterUrl || !movie.posterUrl.startsWith('https://') || seen.has(movie.districtMovieId)) {
+      return [];
+    }
+    seen.add(movie.districtMovieId);
+    const year = movie.releaseDate ? Number(movie.releaseDate.slice(0, 4)) : undefined;
+    return [{
+      id: `district-${movie.districtMovieId}`,
+      title: movie.title,
+      ...(Number.isFinite(year) && year ? { year } : {}),
+      industry: resolveCollageIndustry(movie.originalLanguage),
+      posterUrl: movie.posterUrl,
+      backdropUrl: movie.posterUrl,
+    } satisfies IconicFilmTile];
+  });
+  const splitAt = Math.ceil(tiles.length / 2);
+  return {
+    splash: tiles.slice(0, splitAt),
+    signin: tiles.slice(splitAt),
+    source: tiles.length ? 'district_mcp' : 'unavailable',
+    retrievedAt,
+  };
 }
 
 export async function loadCinemaCollageSets(): Promise<CinemaCollagePayload> {
@@ -246,14 +294,14 @@ export async function loadCinemaCollageSets(): Promise<CinemaCollagePayload> {
   const seenTmdbIds = new Set<number>();
   const splashTiles: IconicFilmTile[] = [];
   for (const tile of splashResolved) {
-    if (!tile || seenTmdbIds.has(tile.tmdbId)) continue;
+    if (!tile || tile.tmdbId === undefined || seenTmdbIds.has(tile.tmdbId)) continue;
     seenTmdbIds.add(tile.tmdbId);
     splashTiles.push(tile);
   }
 
   const signinTiles: IconicFilmTile[] = [];
   for (const tile of signinResolved) {
-    if (!tile || seenTmdbIds.has(tile.tmdbId)) continue;
+    if (!tile || tile.tmdbId === undefined || seenTmdbIds.has(tile.tmdbId)) continue;
     seenTmdbIds.add(tile.tmdbId);
     signinTiles.push(tile);
   }
