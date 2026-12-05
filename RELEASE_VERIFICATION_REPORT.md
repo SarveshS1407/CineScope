@@ -43,6 +43,6 @@ The source includes splash/auth/guest/city onboarding, live read-only discovery,
 - Android package: `com.cinescope.app`, version 1.0 / versionCode 1, debug signed with APK Signature Scheme v2. Emulator install and launch succeeded. This is an installable evaluation build; it is not suitable for production distribution.
 - APK file: `/Users/kingpin/Downloads/CineScope_Android_Release.apk` (13 MB), SHA-256 `76d9656179c83bc4e014750f1cec002e03a2aba2baa0f4810bf09a5ac1ff3497`. `apksigner verify` passed and the APK was installed from this build on the API 35 emulator.
 - Git source/archive SHA: `9ea7842` is the app and E2E source commit. Documentation/report changes are committed after it; no application source changed after the verified APK build.
-- Source ZIP: path, size, and SHA-256 are recorded after archive generation.
+- Complete source ZIP: `/Users/kingpin/Downloads/CineScope_Project_Source.zip`. It is generated from the final pushed `main` tree; local `.env`, local data stores, build caches and `.git` history are excluded. Its SHA-256 is included in the delivery summary.
 - Visual captures are in [`release-evidence/screenshots/`](./release-evidence/screenshots/).
 - Public web URL: none; no deployment occurred.
