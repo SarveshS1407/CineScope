@@ -26,7 +26,7 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 Without a public API origin, the APK can verify the native shell and offline navigation but cannot verify account, live discovery, or booking-provider journeys. A connected device or emulator is required to verify installation and device behavior.
 
-The offline debug APK was installed on an API 35 arm64 emulator. Fresh-install splash, guest entry, Chennai city selection, homepage unavailable-feed state, and cinema navigation rendered successfully. The APK is for testing only and uses Android's debug signing key.
+The latest offline debug build was installed on an API 35 arm64 emulator after clearing app data. Splash, sign-in, Chennai city selection, and the homepage rendered; the homepage truthfully showed that live listings need a connection. The offline splash uses the typographic fallback because the native bundle has no API origin and cannot request the real District poster collage. The web app's live District poster collage was separately verified in Chrome. No APK live listing, seat-map, or booking journey was possible without the public API origin. The APK is for testing only and uses Android's debug signing key.
 
 ## Release signing
 

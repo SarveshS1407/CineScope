@@ -61,3 +61,13 @@ Pure business logic and backend modules are decoupled from React and covered by 
 - `src/engine/cinemaClassification.test.ts`, `movieIntelligence.test.ts`, `visualVariationEngine.test.ts`
 - `src/domain/brandIdentity.test.ts`, `onboardingFlow.test.ts`, `auth.test.ts`
 - `src/server/auth/authStore.test.ts`, `src/server/districtMcp/districtMcpNormalizer.test.ts`
+
+Run pure logic and backend tests with `bun test src`. Run browser journeys separately with `bun run test:e2e`. The Playwright suite exercises fresh onboarding, real poster loading, live discovery, deep-link movie details, current showtimes, provider-backed seat maps, template switching and honest booking status. These checks do not establish production OAuth, provider reservation, or payment behavior. See `CINESCOPE_COMPLETION_MATRIX.md` for verified scope.
+
+## 4. Runtime and release boundaries
+
+- Web development runs Express and Vite together. Production runs Express serving `dist/` and `/api/*` from the same Node process.
+- Android is a Capacitor WebView embedding the same Vite output. `VITE_API_BASE_URL` is compiled into the native bundle as the public HTTPS API origin; no secret belongs in that variable.
+- District guest MCP permits current read-only discovery and seat inspection in this environment. Seat holds and bookings remain disabled until commercial authorization is configured.
+- Authentication and Squad state currently use local JSON stores. A single durable shared production database is a separate deployment prerequisite.
+- The 3D auditorium is lazy loaded. The build still reports a large 3D chunk; it is a known optimization item, not an error.

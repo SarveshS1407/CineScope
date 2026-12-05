@@ -42,11 +42,14 @@ Run these after every meaningful change:
 # 1. Type-check entire codebase
 bun run lint
 
-# 2. Run pure-logic & backend unit test suite (132 tests)
-find src -name '*.test.ts' -print0 | xargs -0 bun x tsx --test --test-reporter=dot
+# 2. Run pure-logic & backend unit test suite
+bun test src
 
 # 3. Verify production client bundle compiles cleanly
 bun run build
+
+# 4. Run browser journey checks (Chrome required)
+bun run test:e2e
 ```
 
 ## 4. High-Impact Areas for Next Iterations
@@ -54,7 +57,7 @@ bun run build
 - **Persistent Production Database**: `src/server/auth/authStore.ts` and `src/server/squadStore.ts` currently persist locally to JSON files (`.cinescope-auth.json` / `.cinescope-data.json`, gitignored). Migrating these repositories to PostgreSQL/Supabase/Firestore while keeping the same store interfaces is the cleanest next backend milestone.
 - **Commercial Partner Ticketing**: `src/server/ingestion/` already isolates provider adapters for BookMyShow and District commercial partner APIs; wire official B2B credentials via `.env` once approved.
 - **Expanded Original-Language Coverage**: When `TMDB_ACCESS_TOKEN` or `TMDB_API_KEY` is configured, `CinemaCollectionRail.tsx` automatically enriches live titles via `/api/tmdb/enrich`. Adding a server-side batch enrichment endpoint (`/api/tmdb/enrich-batch`) would further reduce client waterfall latency for large metro slates.
-- **E2E Regression Suite**: Add Playwright specs covering auth, guest conversion, city selection, industry original/dubbed tabs, 2D/3D seat selection, and booking receipt rendering.
+- **E2E Regression Suite**: Extend the initial Playwright smoke specs to cover industry sections, live showtime-to-seat-map selection, 2D/3D sync and each design template. Real booking remains blocked until commercial authorization.
 
 ## 5. Key Directory Map
 

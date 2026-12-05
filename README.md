@@ -16,7 +16,7 @@
 - **Frontend**: React 19, TypeScript, Vite 8, Tailwind CSS v4 (`@tailwindcss/vite`), Motion (`motion/react`), Three.js, Lucide Icons
 - **Backend**: Express 4 (`server.ts`, run via `tsx`), `@modelcontextprotocol/sdk` (District MCP client), `@google/genai` (optional AI seat advisor), Zod
 - **Android**: Capacitor 8 shell with native status bar, keyboard-resize, and hardware-back support
-- **Testing**: Node built-in test runner (`node:test`) executed via `tsx --test`
+- **Testing**: Bun's test runner for unit tests; Playwright for browser journeys
 
 ## Local Setup
 
@@ -52,7 +52,12 @@
 
 5. **Run unit tests**:
    ```bash
-   find src -name '*.test.ts' -print0 | xargs -0 bun x tsx --test --test-reporter=dot
+   bun test src
+   ```
+
+6. **Run browser end-to-end checks** (Chrome is required):
+   ```bash
+   bun run test:e2e
    ```
 
 ## Documentation
@@ -63,6 +68,9 @@
 - [`GITHUB_WORKFLOW.md`](./GITHUB_WORKFLOW.md) — Recommended branching, commit, PR, and Codex collaboration workflow
 - [`docs/MOBILE_EXPERIENCE_PLAN.md`](./docs/MOBILE_EXPERIENCE_PLAN.md) — Audited mobile and Android development milestones, gates, and data constraints
 - [`docs/ANDROID.md`](./docs/ANDROID.md) — Capacitor debug build, device installation, and release-signing instructions
+- [`CINESCOPE_COMPLETION_MATRIX.md`](./CINESCOPE_COMPLETION_MATRIX.md) — feature-by-feature status and evidence
+- [`RELEASE_VERIFICATION_REPORT.md`](./RELEASE_VERIFICATION_REPORT.md) — current release checks and external blockers
+- [`docs/WEB_DEPLOYMENT.md`](./docs/WEB_DEPLOYMENT.md) — production deployment prerequisites and commands
 - [`CHANGELOG.md`](./CHANGELOG.md) — Summary of recent UI rework, brand redesign, and feature history
 
 ## Android debug build
@@ -75,3 +83,7 @@ bun run android:debug
 ```
 
 The debug APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`. A deployable, authorized cinema feed is needed to verify live movie/showtime/seat journeys. Seat selection in this app is a preview unless the booking provider confirms a reservation; no payment flow is included.
+
+## Release readiness
+
+The web production build and local live guest discovery are verifiable, but this repository does not contain a configured hosting account or public API origin. The Android debug package therefore cannot reach remote account/discovery services until the owner supplies a deployed HTTPS API origin. Guest District access is read-only; booking holds and reservation confirmation require commercial provider authorization. Do not distribute a debug-signed APK as a production release. See the [completion matrix](./CINESCOPE_COMPLETION_MATRIX.md) and [release verification report](./RELEASE_VERIFICATION_REPORT.md) for exact evidence and remaining dependencies.

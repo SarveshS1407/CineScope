@@ -4,6 +4,13 @@ All notable changes to **CineScope** are documented in this file.
 
 ## [Unreleased] — Mobile Experience
 
+### Added
+- Added a requirement-by-requirement `CINESCOPE_COMPLETION_MATRIX.md` and a release evidence/blocker report.
+- Added a live District poster fallback for the web splash and sign-in collage when TMDB credentials are not set. The collage uses verified current movie poster URLs, excludes non-HTTPS or missing artwork, keeps the two screen sets separate, and preloads the images with a bounded wait.
+- Added Playwright browser smoke journeys for first-launch splash/sign-in/guest/city/home, live discovery response shape, direct movie detail routes, and mobile-width overflow checks.
+- Added a deployment guide for the existing single-process Express/Vite production architecture; no host is selected or implied.
+- Recorded the distinction between current read-only District MCP discovery and commercially authorized booking APIs.
+
 ### Fixed
 - Added a visible classic-film collage fallback to the splash and sign-in screens when TMDB poster data is unavailable, using typographic artwork rather than fabricated poster images.
 - Clarified that verified movie listings require the secure CineScope live service in Android builds without an API origin.
